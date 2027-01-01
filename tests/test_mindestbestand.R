@@ -57,6 +57,16 @@ a <- fremdpool_pruefen(e2, fr, c(1, 2000), 5, 6, B = 0)
 ok(is.na(a$je_klasse$abweichung[2]) && !any(is.nan(a$je_klasse$z), is.infinite(a$je_klasse$abweichung)), "Klasse ohne fremdes Gegenstück: NA")
 ok(a$je_jahr$schaeden == 3, "je Jahr zählen nur offene Schäden")
 
+# 6d. Kernformeln von Hand nachgerechnet: Standardfehler, Obergrenze, Schätzfehler der fremden Pools, gefüllte Lücken
+e3 <- data.frame(id = 1:4, d = 2, R = 1000, Z = c(8, 12, 20, 4), X = 0); a <- fremdpool_pruefen(e3, fr, 1, 5, 6, B = 0); ff <- fremd_fits(fr, 1, 5, 6, 1, 20)
+D <- e3$Z - ff[[1]]$V[2, 1]; soll <- ff[[1]]$pay[2, 2]; A <- mean(D) / soll; h <- D - A * soll
+ok(all.equal(a$abweichung, 100 * A) && all.equal(a$se, 100 * sqrt(4 / 3 * sum(h^2)) / (4 * soll)), "Abweichung und Standardfehler von Hand")
+ok(all.equal(a$grenze, abs(a$abweichung) + qnorm(.95) * a$se, tolerance = 1e-3), "Obergrenze: einseitig 95 %")
+v <- var(vapply(ff[-1], function(b) (mean(e3$Z) - b$V[2, 1]) / b$pay[2, 2], 0)); b <- fremdpool_pruefen(e3, fr, 1, 5, 6, fits = ff)
+ok(v > 0 && all.equal(b$se^2, a$se^2 + 1e4 * v), "Schätzfehler der fremden Pools kommt hinzu")
+m <- be_mischen(100, 30, 120, .2, .15); ok(all.equal(m$gewicht, .0625 / (.0625 + .0625)), "se_fremd im Gewicht: .2^2 + .15^2 gegen (30 / 120)^2")
+lu <- fr[fr$d != 3, ]; x <- fremd_fits(lu, 1, 5, 6, 1, 0)[[1]]; ok(x$n[2, 2] == 0 && x$pay[2, 3] > 0, "leerer fremder Pool wird gefüllt und bleibt erkennbar")
+
 # 7. unverändertes sicr 1.1.1
 da <- requireNamespace("sicr", quietly = TRUE)
 if (!da && Sys.getenv("SICR_TEST") == "pflicht") stop("sicr ist nicht installiert")
