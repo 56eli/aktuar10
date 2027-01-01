@@ -37,8 +37,9 @@
 - [x] Beispieldaten und Rückvergleich
 - [x] Paper, README, Workflows
 - [x] [Draft-PR](https://github.com/56eli/aktuar10/pull/2), Review beantwortet, CI
+- [x] Runde 1: Zahlen und Code (`pruefung/befund1.md`)
 
-**Nächster Schritt:** Runde 1 abschließen. Die Korrekturen liegen auf dem Branch `pc1/tender-rubin-e8ofxy`. Offen: in den PR-Branch übernehmen, CI abwarten, PDF aus der CI einchecken, Zeile in den Verlauf des README. Danach Runde 2.
+**Nächster Schritt:** Runde 2 mit `/aktuar-resume https://github.com/56eli/aktuar10/pull/2` in einer neuen Sitzung. Aus Runde 1 offen: Die Regel „mischen nur, wenn der Test schweigt“ an neuen Seeds prüfen. Das PDF ist lokal aus derselben Quelle gebaut; das Artefakt `paper` der CI war aus der Sitzung nicht ladbar.
 
 **Vorläufige Antwort:** keine harte Schwelle; rund 150 Schäden in den Pools für 20 % Fehler, rund 600 für 10 %, dazu mindestens 20 Jahre Geschichte. Kleinere Bestände: eigenes und fremdes Ergebnis nach Genauigkeit mischen (ab rund 150 eigenen Schäden nur, wenn der Test nicht anschlägt), bei kurzer Geschichte nur fremde Pools mal Faktor.
 

@@ -80,6 +80,7 @@ Hypothesen, Regel und Urteile: [analyse/plan.md](analyse/plan.md).
 | Runde | Was dazukam | Was falsch oder zu stark war |
 |---|---|---|
 | Entwurf | Paper, Funktionen, Simulation | vier Erwartungen ganz oder teilweise gescheitert (H3, H5, H7, H8) |
+| 1 | Mischen nur, wenn der Test schweigt; Verlust je Welt, Unsicherheit der Fehlerzahlen, Verteilung der Obergrenze; neue Tests | „Mischen ist die sichere Wahl“ (in Welt D bis zu 15 Punkte schlechter); Obergrenze unter 20 % „ab 265 Schäden“ (meist erst ab rund 650); `jahre` zählte geschlossene Schäden mit |
 
 ## Offene Punkte
 
