@@ -9,7 +9,7 @@
 #' Größe eines Bestands: das, was den Schätzfehler bestimmt
 #'
 #' @returns schaeden = verschiedene Schäden mit offener Reserve in den Pools; wirksam = (sum S)^2 / sum S^2, S = Summe der
-#'   Eingangsreserven eines Schadens über alle seine Poolzeilen (Satz 3); zeilen = offene Poolzeilen.
+#'   Eingangsreserven eines Schadens über alle seine Poolzeilen (Näherung); zeilen = offene Poolzeilen.
 bestandsgroesse <- function(rows, end_of_tail = Inf) {
    r <- rows[rows$R >= 1 & rows$d <= end_of_tail, ]; S <- rowsum(r$R, r$id)[, 1]
    c(schaeden = length(S), wirksam = sum(S)^2 / sum(S^2), zeilen = nrow(r))
