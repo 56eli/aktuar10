@@ -1,0 +1,33 @@
+# Plan der Hauptsimulation
+
+Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf mit den Seeds 90001 bis 90003 in vier Welten zum Prüfen von Code und Laufzeit. Seine Zahlen kommen nicht ins Paper. Die Hypothesen sind in Kenntnis dieses Probelaufs formuliert; das Verfahren `kombi` kam danach dazu.
+
+## Maß und Entscheidungsregel
+
+- **Hauptmaß:** RMSE des relativen Fehlers der Summe gegen den wahren Best Estimate, in Prozent, über die Bestände.
+- **„Besser“:** mindestens 1 Prozentpunkt **und** mindestens 2 Standardfehler (gepaarter Bootstrap über die Seeds). „Schlechter“ entsprechend, sonst „gleich“.
+- **Größe:** verschiedene Schäden mit offener Reserve in den Pools, `N`.
+- **„Sinnvoll anwendbar“** heißt zweierlei: (a) sicr ist nicht schlechter als das beste einfache Verfahren auf denselben Daten; (b) der Fehler der Summe liegt unter einer Toleranz. Die Toleranz ist eine Setzung, wir nennen N für 10, 15 und 20 %.
+
+## Hypothesen
+
+- **H1** Der Fehler von sicr fällt wie c/√N, mit ähnlichem c in allen Welten (größtes höchstens doppelt so groß wie kleinstes).
+- **H2** Es gibt keine Größe, ab der abwärts ein einfaches Verfahren in allen Welten besser ist als sicr. Zu klein für sicr heißt dann zu klein für jedes Verfahren auf eigenen Daten.
+- **H3** Der Bootstrap-Fehler der Schnellprüfung trifft den wirklichen Fehler auf ±20 %, solange höchstens 1 % der Schadenjahre auf leere Pools treffen. Darüber ist er zu klein.
+- **H4** Fremde Pools sind besser als eigene, wenn ihre Abweichung kleiner ist als der eigene Fehler.
+- **H5** Der Test |z| > 2 schlägt bei passenden Pools in 3 bis 8 % der Fälle an. Eine Abweichung von 20 % findet er bei bis zu 8 neuen Schäden je Jahr in weniger als der Hälfte der Fälle.
+- **H6** Weichen Unternehmen zufällig mit 20 % ab, ist `kombi` bei keiner Größe schlechter als eigene oder fremde Pools allein und besser als „fremd, wenn der Test besteht, sonst eigen“.
+- **H7** (soll scheitern können) In der Zeile `andere_welt` stimmen Ablauf und Höhe nicht. Dort ist `kombi` bei mittlerer Größe schlechter als eigene Pools.
+- **H8** Junge Unternehmen: Unter 14 Jahren Geschichte unterschätzt sicr mit s = 13 stark, egal wie viele Schäden es sind. Ein früherer Tail hilft.
+
+## Einstellungen
+
+- Welten A, B, C, D (aus aktuar8). 1, 2, 3, 5, 8, 12, 20, 40, 80 neue Großschäden je Jahr, 54 Anfalljahre, Pools aus 10 Kalenderjahren. T = 50, s = 13, 5 Klassen gleichen Volumens, Inflation 3 %.
+- **Eigene Daten:** `sicr` (leere Pools wie sicr 1.1.1), `sicr_fuellen` (leere Pools vom Nachbarjahr), `sicr_grob` (3 Klassen, s = 8). Einfache Gegner: `eine_klasse`, `quote` (Zahlungsquote je Jahr), `quote_s3` (fast eine einzige Quote).
+- **Fremde Pools:** Bestand mit 80 neuen Schäden je Jahr, leere Pools gefüllt. Abweichung als Faktor auf die eigenen Zahlungen: fest 0,7 bis 1,5, zufällig lognormal mit 10, 20, 40 %, dazu Pools aus einer anderen Welt (A↔B, C und D aus A bzw. B).
+- **Verfahren:** `fremd`, `fremd_faktor` (Credibility-Faktor aus den Jahresergebnissen), `fremd_voll` (volle Anpassung), `kombi` (Credibility zwischen beiden Best Estimates), `test_dann`, `misch` (Zeilen zusammengelegt), `luecken` (fremde Zeilen nur in Pools unter 10 eigenen). Angenommen ist immer τ = 20 %, auch wenn die Wahrheit anders ist.
+- **Seeds:** 1 bis 40 zum Abstimmen (nur die Faustregel c), 1001 bis 1160 zur Auswertung, je Welt. Junge Unternehmen: Welten A und B, Seeds 2001 bis 2100.
+
+## Änderungen nach dem Start
+
+(keine)

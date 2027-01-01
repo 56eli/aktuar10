@@ -1,0 +1,72 @@
+# Aufruf aus dem Repo-Verzeichnis: Rscript tests/test_mindestbestand.R. Mit SICR_TEST=pflicht ist ein fehlendes sicr ein Fehler.
+source("R/klassen_tail.R"); source("R/mindestbestand.R"); source("analyse/welten.R")
+KERNE <- if (.Platform$OS.type == "windows") 1L else max(1L, min(4L, parallel::detectCores()))
+ok <- function(x, text) { if (!isTRUE(x)) stop("FEHLER: ", text, call. = FALSE); cat("ok:", text, "\n") }
+s <- 13; eot <- 50; g <- 1.03; rc <- c(1, 2e5, 4e5, 7e5, 1.4e6)
+set.seed(1); W <- neue_welt("A"); o <- neuer_bestand(W, 4); f <- neuer_bestand(W, 40)
+
+# 1. Größe von Hand
+q <- data.frame(id = c(1, 1, 2, 3), d = c(2, 3, 2, 2), R = c(100, 100, 200, 0), Z = 0, X = c(100, 0, 0, 0))
+ok(all.equal(bestandsgroesse(q), c(schaeden = 2, wirksam = 2, zeilen = 3)), "Größe: zwei gleich schwere Schäden zählen als zwei")
+q$R[3] <- 400; ok(all.equal(bestandsgroesse(q)[["wirksam"]], 600^2 / (200^2 + 400^2)), "wirksame Zahl von Hand: 1,8")
+
+# 2. Besuche: Zahlungen mal Besuche = Best Estimate (ohne Inflation), unabhängiger Rechenweg vorwärts statt rückwärts
+b1 <- sicr_be(o$rows, rc, s, eot); ok(all.equal(sum(besuche(b1, o$claims) * b1$pay), sum(be_per_claim(b1, o$claims))), "vorwärts = rückwärts")
+
+# 3. Satz 1: Differenz zweier Best Estimates = Besuche mal mittleres Jahresergebnis, auch mit leeren Pools
+zerlegung <- function(eigen, fremd, claims, growth, soll_leer) {
+   fe <- sicr_be(eigen, rc, s, eot, growth); ff <- sicr_be(fremd, rc, s, eot, growth, fill = TRUE); K <- length(rc) + 1
+   # Besuche, abgezinst bzw. aufgezinst vom Startjahr aus: je Startjahr getrennt
+   sum(vapply(unique(claims$d[claims$d < eot]), function(d0) { q <- besuche(fe, claims[claims$d == d0, ]); x <- 0
+      for (y in (d0 + 1):eot) for (k in 1:K) if (q[k, y] > 0) { j <- min(y, s)
+         # mittleres Jahresergebnis der eigenen Zeilen, bewertet im Jahr y; Tailzahlungen auf das Jahr y umgerechnet
+         z <- eigen[.klasse(eigen$R, rc) == k & pmin(eigen$d, s) == j & eigen$d <= eot, ]
+         D <- if (nrow(z)) mean(growth * (z$Z / tail_f(z$d, s, eot) * tail_f(y, s, eot) + ff$V[cbind(.klasse(z$X, rc), y)])) else growth * ff$V[k, y]
+         x <- x + growth^(y - d0 - 1) * q[k, y] * (D - ff$V[k, y - 1]) }
+      x }, 0))
+}
+for (gr in c(1, g)) { d <- sum(be_per_claim(sicr_be(o$rows, rc, s, eot, gr), o$claims)) - sum(be_per_claim(sicr_be(f$rows, rc, s, eot, gr, fill = TRUE), o$claims))
+   ok(abs(zerlegung(o$rows, f$rows, o$claims, gr) - d) < 1e-8 * abs(d), paste("Satz 1, Inflation", gr)) }
+ok(any(sicr_be(o$rows, rc, s, eot)$n == 0), "  dabei gab es leere Pools")
+
+# 4. leere Pools: von Hand. Jahr 3 fehlt, der Schaden bleibt stehen und wird im Jahr 4 mit 7 bezahlt und geschlossen
+q <- data.frame(id = 1:2, d = c(2, 4), R = 1000, Z = c(10, 7), X = c(1000, 0)); cl <- data.frame(id = 9, d = 1, R = 1000)
+p <- bestand_pruefen(q, cl, 1, 5, 6, B = 2); ok(all.equal(p$be, 17) && all.equal(p$leer, 100 / 3) && identical(p$leere_pools$Jahr, 3L), "ein leerer Pool von drei Schadenjahren")
+
+# 5. Passende fremde Pools: eigene = fremde Zeilen ergibt vor dem Tail genau null; Zahlungen mal 1,3 ergibt 30 %
+v <- f$rows[f$rows$d < s, ]
+a <- fremdpool_pruefen(v, f$rows, rc, s, eot, g, B = 0); ok(abs(a$abweichung) < 1e-8 && all(abs(a$je_klasse$abweichung[-1]) < 1e-8), "eigene Zeilen gegen sich selbst: 0")
+v$Z <- 1.3 * v$Z; a <- fremdpool_pruefen(v, f$rows, rc, s, eot, g, B = 0); ok(abs(a$abweichung - 30) < 1e-8, "eigene Zahlungen 30 % höher: 30 %")
+ok(all.equal(a$faktor, 1 + a$gewicht * .3) && all.equal(a$gewicht, .04 / (.04 + (a$se / 100)^2)), "Gewicht und Faktor")
+
+# 6. Bootstrap-Fehler: bei einer einzigen Klasse und einem Jahr gleich dem bekannten Fehler eines Mittelwerts
+set.seed(2); n <- 400; q <- data.frame(id = 1:n, d = 2, R = 1000, Z = rexp(n, .01), X = 0); p <- bestand_pruefen(q, cl, 1, 3, 3, B = 2000)
+ok(abs(p$se / (100 * sd(q$Z) / sqrt(n) / mean(q$Z)) - 1) < .06, "Bootstrap = sd / sqrt(n)")
+
+# 6b. Mischen: kleinste Varianz, wenn das fremde Mittel mit tau streut; geprüft durch Ausprobieren aller Gewichte
+m <- be_mischen(100, 30, 120, .2); w <- seq(0, 1, .0001); ok(abs(w[which.min(w^2 * 30^2 + (1 - w)^2 * (.2 * 120)^2)] - m$gewicht) < 1e-3 && all.equal(m$be, 120 - 20 * m$gewicht), "Credibility-Gewicht ist das beste Gewicht")
+
+# 7. unverändertes sicr 1.1.1
+da <- requireNamespace("sicr", quietly = TRUE)
+if (!da && Sys.getenv("SICR_TEST") == "pflicht") stop("sicr ist nicht installiert")
+if (!da) cat("ÜBERSPRUNGEN: Abgleich mit sicr, das Paket ist nicht installiert\n")
+if (da) {
+   source("analyse/daten.R"); set.seed(3); alle <- current_claims(ecd, last, first); ids <- unique(ecd$Claim_id)
+   klein <- sample(ids, length(ids) %/% 12); e <- ecd[ecd$Claim_id %in% klein, ]; fr <- ecd[!ecd$Claim_id %in% klein, ]
+   attributes(e)[c("threshold", "index_year")] <- attributes(fr)[c("threshold", "index_year")] <- attributes(ecd)[c("threshold", "index_year")]
+   l <- generate_claims_list(e, first, last); h <- generate_history_per_claim(e, "Cl_payment_cal", first, last); cl <- alle[alle$id %in% klein, ]
+   rechne <- function(quelle, text) {
+      p <- generate_pools(quelle, rc_vig, years, s, eot, -Inf, Inf, pool_of_annuities_xmpl)
+      v <- sum(be_per_claim(sicr_be(pool_rows(quelle, years), rc_vig, s, eot, growth), cl, level))
+      y <- unlist(parallel::mclapply(1:20, function(i) sum(sicr(large_claims_list = l, first_orig_year = first, last_orig_year = last, pools = p, indices = indices_xmpl,
+         history = h, progress = FALSE, summary = FALSE, n = 50, seed = i)[, , "Claim_payments"][l$Claim_id, ]), mc.cores = KERNE)); stopifnot(is.numeric(y), length(y) == 20)
+      z <- (mean(y) - v) / (sd(y) / sqrt(20)); cat(text, ": sicr", mean(y) / 1e6, "exakt", v / 1e6, "z =", z, "\n"); ok(abs(z) < 3, paste("sicr 1.1.1 =", text)) }
+   rechne(e, "kleiner Bestand mit eigenen Pools"); ok(any(sicr_be(pool_rows(e, years), rc_vig, s, eot)$n == 0), "  dabei gab es leere Pools"); rechne(fr, "kleiner Bestand mit fremden Pools")
+}
+# 8. Codebeispiel aus dem README
+if (da && file.exists("README.md") && any(grepl("```r", readLines("README.md"), fixed = TRUE))) {
+   z <- readLines("README.md", encoding = "UTF-8"); a <- which(z == "```r")[1]; b <- a + which(z[-seq_len(a)] == "```")[1]; stopifnot(!is.na(b))
+   u <- new.env(); options(warn = 2); eval(parse(text = z[(a + 1):(b - 1)], encoding = "UTF-8"), u); options(warn = 0)
+   ok(abs(u$be_sicr / u$be_exakt - 1) < .05, "Codebeispiel im README: sicr mit fremden Pools = exakter Wert")
+}
+cat("alle Tests bestanden\n")
