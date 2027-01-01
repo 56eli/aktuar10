@@ -30,4 +30,4 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
 
 ## Änderungen nach dem Start
 
-(keine)
+- **1. Januar 2027, 17:20 UTC,** nach 40 von 160 Seeds je Welt: zusätzlich Median des absoluten Fehlers und Anteil der Bestände mit mehr als 20 und 50 % Fehler (`sim_ausreisser.csv`). Grund: In Welt A bestimmen wenige Bestände mit sehr großem Fehler den RMSE. Hauptmaß und Regel bleiben.
