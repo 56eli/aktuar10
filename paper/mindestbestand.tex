@@ -11,7 +11,7 @@
 \section*{Antworten in Kürze}
 \begin{enumerate}\setlength{\itemsep}{.25em}
 \item \textbf{Wie groß muss der Bestand sein?} Zählen Sie die verschiedenen Großschäden mit offener Reserve in Ihren Pools. Für einen Fehler der Gesamtreserve von 20~\% brauchen Sie rund 150, für 10~\% rund 600. Eine harte Schwelle gibt es nicht. Auch ein einfaches Verfahren auf denselben Daten war bei keiner Größe verlässlich besser. Zu klein für sicr heißt also: zu klein für eigene Daten. \emph{Schwächster Punkt:} Die Zahlen stammen aus vier künstlichen Beständen; je nach Bestand braucht man ein Drittel weniger oder gut doppelt so viele Schäden.
-\item \textbf{Wie prüft man das schnell?} Zuerst die Geschichte: Reicht sie weniger als 20 Jahre zurück, sind eigene Pools ungeeignet, egal wie viele Schäden es sind. Danach \texttt{bestand\_pruefen()} aufrufen. Die Funktion braucht Sekunden und nennt den Schätzfehler und den Anteil leerer Pools. \emph{Schwächster Punkt:} Über 30~\% angezeigtem Fehler ist die Anzeige selbst nicht mehr verlässlich, und eine zu kurze Geschichte zeigt sie nicht an.
+\item \textbf{Wie prüft man das schnell?} Zuerst die Geschichte: Reicht sie weniger als 20 Jahre zurück, sind eigene Pools ungeeignet, egal wie viele Schäden es sind. Danach \texttt{bestand\_pruefen()} aufrufen. Die Funktion braucht Sekunden und nennt den Schätzfehler und den Anteil leerer Pools. \emph{Schwächster Punkt:} Über 30~\% angezeigtem Fehler ist die Anzeige selbst nicht mehr verlässlich, und bei zu kurzer Geschichte ist sie viel zu niedrig.
 \item \textbf{Was ist bei fremden Pools zu beachten?} Gleiche Schadendefinition, gleiches Preisniveau, gleiche Klassengrenzen und vergleichbare Reservierung. Werfen Sie die Daten nicht zusammen. Rechnen Sie einmal mit eigenen und einmal mit fremden Pools und mischen Sie beide Ergebnisse nach ihrer Genauigkeit (\texttt{be\_mischen()}). Das half bis rund 400 eigene Schäden; ab rund 650 war der Gewinn nicht mehr nachweisbar. Bei weniger als 20 Jahren Geschichte nehmen Sie nur das fremde Ergebnis, mal Korrekturfaktor. \emph{Schwächster Punkt:} Alles ist an künstlichen Beständen geprüft, und wie stark Unternehmen sich unterscheiden (angenommen: 20~\%), müssen Sie selbst einschätzen. Der Nutzen des Faktors fiel erst im Ergebnis auf.
 \item \textbf{Gibt es Prüfungen, die die Anwendbarkeit bestätigen?} Ja, aber kleine Bestände können wenig bestätigen. \texttt{fremdpool\_pruefen()} vergleicht Ihre tatsächliche Abwicklung mit den fremden Pools. Lesen Sie die \emph{Obergrenze} der Abweichung, nicht nur „Test bestanden“. Bei 265 eigenen Schäden fand der Test eine Abweichung von 20~\% in weniger als der Hälfte der Fälle. \emph{Schwächster Punkt:} Wer klein genug ist, um fremde Pools zu brauchen, kann ihre Eignung statistisch kaum belegen. Dann zählt das fachliche Urteil.
 \end{enumerate}
@@ -85,7 +85,7 @@ Liegt der Tail später als die eigene Geschichte, sind seine Pools leer, und sic
 
 \section{Schnelle Prüfung des eigenen Bestands}\label{schnell}
 
-\texttt{bestand\_pruefen()} rechnet den Best Estimate nach (\ref{rek}) ohne Simulation und wiederholt das 200-mal mit zufällig neu gezogenen Schäden (Bootstrap). Die Streuung ist der angezeigte Fehler. Dazu kommt der Anteil der künftigen Schadenjahre, die auf einen leeren Pool treffen.
+\texttt{bestand\_pruefen()} rechnet den Best Estimate nach (\ref{rek}) ohne Simulation und wiederholt das 200-mal mit zufällig neu gezogenen Schäden (Bootstrap). Die Streuung ist der angezeigte Fehler. Dazu kommen der Anteil der künftigen Schadenjahre, die auf einen leeren Pool treffen, und das älteste Entwicklungsjahr in den Pools (\texttt{jahre}), an dem Sie eine zu kurze Geschichte erkennen.
 
 \begin{table}[H]\centering\small
 \caption{Angezeigter und wirklicher Fehler in \%, 5760 künstliche Bestände.}\label{tabboot}
@@ -99,7 +99,7 @@ Schäden in Pools (Median) & 2556 & 642 & 238 & 106 & 68 & 38 & 41\\\bottomrule
 Bis 30~\% liegt die Anzeige im Mittel um ein Zehntel zu niedrig. In einzelnen Welten und Größen lag sie weiter daneben, beim 0,5- bis 1,6-Fachen des wirklichen Fehlers; unsere Erwartung (höchstens 20~\% daneben) war damit widerlegt. Lesen Sie sie als Größenordnung:
 
 \begin{itemize}\setlength{\itemsep}{.1em}
-\item \textbf{Weniger als 20 Jahre Geschichte:} eigene Pools nicht verwenden. Die Anzeige warnt hier nicht zuverlässig: Bei 10 Jahren, Tail ab 13 und 20 neuen Schäden im Jahr zeigte sie 13~\% bei einem wirklichen Fehler von 62~\%. Auffällig war nur der Anteil leerer Pools (89~\%); mit Tail ab 8 fehlte auch dieses Zeichen.
+\item \textbf{Weniger als 20 Jahre Geschichte:} eigene Pools nicht verwenden. Der angezeigte Fehler warnt hier nicht: Bei 10 Jahren, Tail ab 13 und 20 neuen Schäden im Jahr zeigte sie 13~\% bei einem wirklichen Fehler von 62~\%. Auffällig war nur der Anteil leerer Pools (89~\%); mit Tail ab 8 fehlte auch dieses Zeichen.
 \item \textbf{Anzeige bis 10~\%:} sicr mit eigenen Pools ist in Ordnung.
 \item \textbf{10 bis 30~\%:} sicr ist rechenbar, aber ungenau. Fremde Pools beimischen, wenn es sie gibt.
 \item \textbf{Über 30~\% oder mehr als 1~\% leere Pools:} nicht allein auf eigene Daten stützen.
@@ -225,12 +225,12 @@ Die Abweichung ist gegen die vollen Pools gemessen, die den Teilbestand enthalte
 Der vollständige, getestete Code steht im \texttt{README.md}; die Funktionen in \texttt{R/} brauchen nur base R.
 
 \begin{enumerate}\setlength{\itemsep}{.15em}
-\item \textbf{Geschichte prüfen.} Wie viele Jahre liegen zwischen dem ältesten Anfalljahr und dem Stichtag? Unter 20 Jahren weiter mit Schritt 3.
+\item \textbf{Geschichte prüfen.} Wie viele Jahre liegen zwischen dem ältesten Anfalljahr und dem Stichtag? Unter 20 Jahren weiter mit Schritt 3. \texttt{bestand\_pruefen()} gibt die Zahl als \texttt{jahre} mit aus.
 \item \textbf{Bestand prüfen.} \texttt{bestand\_pruefen()} mit den Poolzeilen und offenen Schäden aus \texttt{prepare\_data()}. Bis 10~\% Fehler: sicr wie gewohnt, fertig.
 \item \textbf{Fremde Pools vorbereiten.} Fremde Daten mit denselben Argumenten durch \texttt{prepare\_data()} schicken, besonders gleicher Index, gleiche Großschadengrenze und gleiche \texttt{reserve\_classes}. Die Liste aus Abschnitt~\ref{fremd} fachlich abhaken.
 \item \textbf{Fremde Pools prüfen.} \texttt{fremdpool\_pruefen()}: Obergrenze lesen, bei $|z|>2$ Klassen und Jahre ansehen.
 \item \textbf{Rechnen.} \texttt{generate\_pools()} bekommt die fremden Daten, \texttt{sicr()} die eigenen Schäden und die eigene Historie. Das geht ohne Änderung am Paket; der Mittelwert stimmte im Test mit der exakten Rechnung überein.
-\item \textbf{Zusammenführen.} Ab 20 Jahren Geschichte \texttt{be\_mischen()}. Darunter: fremdes Ergebnis mal \texttt{faktor}. Für die Verteilung können Sie die simulierten Summen mit dem Verhältnis von gemischtem zu simuliertem Best Estimate skalieren; das verschiebt nur das Niveau und ist nicht simuliert.
+\item \textbf{Zusammenführen.} Ab 20 Jahren Geschichte \texttt{be\_mischen()}, wie in der Simulation mit dem Schätzfehler der fremden Pools als \texttt{se\_fremd}. Darunter: fremdes Ergebnis mal \texttt{faktor}. Hat das fremde Unternehmen leere Pools, den fremden Best Estimate aus \texttt{fremd\_fits()} nehmen: Dort sind die Lücken gefüllt, sicr zahlt in ihnen nichts. Für die Verteilung können Sie die simulierten Summen mit dem Verhältnis von gemischtem zu simuliertem Best Estimate skalieren; das verschiebt nur das Niveau und ist nicht simuliert.
 \end{enumerate}
 Gibt es keine fremden Pools, bleibt ein Ergebnis mit ausgewiesenem Fehler. Ein anderes Verfahren auf denselben Daten macht ihn nicht verlässlich kleiner.
 

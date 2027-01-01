@@ -36,9 +36,9 @@
 - [x] `analyse/plan.md`, danach Hauptsimulation
 - [x] Beispieldaten und Rückvergleich
 - [x] Paper, README, Workflows
-- [ ] Draft-PR, Review, CI
+- [x] [Draft-PR](https://github.com/56eli/aktuar10/pull/2), Review beantwortet, CI
 
-**Nächster Schritt:** Runde 1 mit `/aktuar-resume <PR>`, sobald Review und CI erledigt sind.
+**Nächster Schritt:** Runde 1 mit `/aktuar-resume https://github.com/56eli/aktuar10/pull/2` in einer neuen Sitzung.
 
 **Vorläufige Antwort:** keine harte Schwelle; rund 150 Schäden in den Pools für 20 % Fehler, rund 600 für 10 %, dazu mindestens 20 Jahre Geschichte. Kleinere Bestände: eigenes und fremdes Ergebnis nach Genauigkeit mischen, bei kurzer Geschichte nur fremde Pools mal Faktor.
 

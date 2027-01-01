@@ -36,16 +36,16 @@ eigen <- teil(meine); fremd <- teil(setdiff(ids, meine))
 # 1. Reicht der eigene Bestand?
 zeilen <- pool_rows(eigen, jahre); offen <- current_claims(eigen, 2023, 1989)
 p <- bestand_pruefen(zeilen, offen, grenzen, s, T, growth = 1.03, level = level)
-p$groesse; p$se; p$leer                                           # Schäden in den Pools, Bootstrap-Fehler in %, leere Pools in %
+p$jahre; p$groesse; p$se; p$leer                                  # Geschichte, Schäden in den Pools, Bootstrap-Fehler in %, leere Pools in %
 
 # 2. Passen die fremden Pools?
-fz <- pool_rows(fremd, jahre)
-t <- fremdpool_pruefen(zeilen, fz, grenzen, s, T, growth = 1.03)
-t$abweichung; t$z; t$grenze; t$je_klasse; t$je_jahr
+fz <- pool_rows(fremd, jahre); fits <- fremd_fits(fz, grenzen, s, T, growth = 1.03)                # Schätzung und 50 Bootstrap-Ziehungen
+t <- fremdpool_pruefen(zeilen, fz, grenzen, s, T, growth = 1.03, fits = fits)
+t$abweichung; t$z; t$grenze; t$je_klasse; t$je_jahr; any(fits[[1]]$n == 0)   # zuletzt: leere fremde Pools?
 
 # 3. Best Estimate mit fremden Pools, dann mischen
-be_exakt <- sum(be_per_claim(sicr_be(fz, grenzen, s, T, 1.03), offen, level))
-be_mischen(p$be, p$se, be_exakt, tau = 0.2)
+be_fremd <- vapply(fits, function(f) sum(be_per_claim(f, offen, level)), 0); be_exakt <- be_fremd[1]
+be_mischen(p$be, p$se, be_exakt, tau = 0.2, se_fremd = sd(be_fremd[-1]) / be_exakt)
 
 # dasselbe mit sicr simuliert: generate_pools() bekommt die fremden Daten, alles andere die eigenen
 liste <- generate_claims_list(eigen, 1989, 2023)
@@ -55,7 +55,9 @@ sim <- sicr(large_claims_list = liste, first_orig_year = 1989, last_orig_year = 
 be_sicr <- sum(sim[, , "Claim_payments"][liste$Claim_id, ])       # zu vergleichen mit be_exakt
 ```
 
-`bestand_pruefen()` prüft die Länge der Geschichte nicht. Unter 20 Jahren statt `be_mischen()`: `be_exakt * t$faktor`.
+`p$jahre` ist das älteste Entwicklungsjahr in den eigenen Pools. Liegt es unter 20, ist `p$se` zu optimistisch; dann statt `be_mischen()`: `be_exakt * t$faktor`.
+
+`fremd_fits()` füllt leere fremde Pools mit dem nächsten Jahr, sicr zahlt dort nichts. Nur ohne leere fremde Pools stimmen `be_exakt` und `be_sicr` überein; sonst `be_exakt` verwenden.
 
 ## Nachrechnen
 

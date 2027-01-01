@@ -46,6 +46,17 @@ ok(abs(p$se / (100 * sd(q$Z) / sqrt(n) / mean(q$Z)) - 1) < .06, "Bootstrap = sd 
 # 6b. Mischen: kleinste Varianz, wenn das fremde Mittel mit tau streut; geprüft durch Ausprobieren aller Gewichte
 m <- be_mischen(100, 30, 120, .2); w <- seq(0, 1, .0001); ok(abs(w[which.min(w^2 * 30^2 + (1 - w)^2 * (.2 * 120)^2)] - m$gewicht) < 1e-3 && all.equal(m$be, 120 - 20 * m$gewicht), "Credibility-Gewicht ist das beste Gewicht")
 
+# 6c. Randfälle: ein Schaden, kurze Geschichte, nur Schäden hinter dem Tail, leere fremde Gruppe, geschlossene Schäden
+e1 <- data.frame(id = 1, d = 2:4, R = 1000, Z = 10, X = 1000); p <- bestand_pruefen(e1, cl, 1, 5, 6, B = 5)
+ok(is.na(p$se) && be_mischen(p$be, p$se, 100)$gewicht == 0 && p$jahre == 4, "ein einziger Schaden: Fehler unbekannt, Gewicht 0; älteste Zeile Jahr 4")
+fr <- data.frame(id = 1:20, d = rep(2:6, 4), R = 1000, Z = rep(c(5, 15), 10), X = 1000)
+a <- fremdpool_pruefen(e1, fr, 1, 5, 6, B = 5); ok(is.na(a$se) && a$gewicht == 0 && a$faktor == 1, "ein eigener Schaden: Faktor 1 statt NA")
+ok(inherits(try(bestand_pruefen(q, data.frame(id = 9, d = 3, R = 1000), 1, 3, 3, B = 2), silent = TRUE), "try-error"), "nur Schäden am Ende des Tails: Fehlermeldung statt NaN")
+e2 <- data.frame(id = 1:4, d = 2, R = c(1000, 1000, 5000, 0), Z = c(8, 12, 50, 0), X = 0)
+a <- fremdpool_pruefen(e2, fr, c(1, 2000), 5, 6, B = 0)
+ok(is.na(a$je_klasse$abweichung[2]) && !any(is.nan(a$je_klasse$z), is.infinite(a$je_klasse$abweichung)), "Klasse ohne fremdes Gegenstück: NA")
+ok(a$je_jahr$schaeden == 3, "je Jahr zählen nur offene Schäden")
+
 # 7. unverändertes sicr 1.1.1
 da <- requireNamespace("sicr", quietly = TRUE)
 if (!da && Sys.getenv("SICR_TEST") == "pflicht") stop("sicr ist nicht installiert")

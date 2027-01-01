@@ -31,17 +31,19 @@ besuche <- function(fit, claims) {
 #'
 #' @param B Ziehungen des Bootstraps über ganze Schäden. Bestand und Klassengrenzen bleiben fest.
 #' @param level Preisniveau, siehe be_per_claim()
-#' @returns Liste: groesse (siehe bestandsgroesse()), be = Best Estimate, se = Bootstrap-Standardfehler in Prozent von be,
-#'   leer = Anteil der erwarteten offenen Schadenjahre, die auf einen leeren Pool treffen (sicr zahlt dort nichts), in Prozent,
+#' @returns Liste: groesse (siehe bestandsgroesse()), be = Best Estimate, se = Bootstrap-Standardfehler in Prozent von be
+#'   (NA bei nur einem Schaden in den Pools), jahre = ältestes Entwicklungsjahr in den Pools: unter 20 sind eigene Pools ungeeignet, auch bei
+#'   kleinem se, leer = Anteil der erwarteten offenen Schadenjahre, die auf einen leeren Pool treffen (sicr zahlt dort nichts), in Prozent,
 #'   leere_pools = diese Pools (Klasse, Jahr; Jahr = start_of_tail steht für den Tail).
 bestand_pruefen <- function(rows, claims, reserve_classes, start_of_tail, end_of_tail, growth = 1, B = 200, level = 1) {
    claims <- claims[claims$R >= 1, ]; rows <- rows[rows$d <= end_of_tail, ]
-   stopifnot("keine offenen Schäden" = nrow(claims) > 0, "keine Poolzeilen" = nrow(rows) > 0)
+   stopifnot("keine offenen Schäden vor end_of_tail" = any(claims$d < end_of_tail), "keine Poolzeilen" = nrow(rows) > 0)
    f <- sicr_be(rows, reserve_classes, start_of_tail, end_of_tail, growth); be <- sum(be_per_claim(f, claims, level))
    bs <- vapply(seq_len(B), function(b) sum(be_per_claim(sicr_be(rows, reserve_classes, start_of_tail, end_of_tail, growth, claim_weights(rows)), claims, level)), 0)
    q <- besuche(f, claims)[-1, -1, drop = FALSE]; col <- pmin(seq(2, end_of_tail), start_of_tail) - 1L
    n0 <- f$n[-1, col, drop = FALSE] == 0; w <- which(rowsum(t(q * n0), col) > 1e-9, arr.ind = TRUE)
-   list(groesse = bestandsgroesse(rows, end_of_tail), be = be, se = 100 * sd(bs) / be, leer = 100 * sum(q[n0]) / sum(q),
+   list(groesse = bestandsgroesse(rows, end_of_tail), be = be, se = if (length(unique(rows$id)) > 1) 100 * sd(bs) / be else NA_real_, jahre = max(rows$d),
+        leer = 100 * sum(q[n0]) / sum(q),
         leere_pools = data.frame(Klasse = unname(w[, 2]), Jahr = unname(w[, 1]) + 1L))
 }
 
@@ -74,17 +76,19 @@ fremd_fits <- function(fremd, reserve_classes, start_of_tail, end_of_tail, growt
 #' @param fits Ausgabe von fremd_fits(), wenn dieselben fremden Pools mehrfach gebraucht werden
 #' @returns Liste: abweichung = Summe D / Summe erwartete Zahlung in Prozent (positiv: eigene Schäden sind teurer als die fremden Pools),
 #'   se, z = abweichung / se; grenze = |abweichung| + 1.645 se: so groß kann die Abweichung noch sein;
-#'   gewicht = tau^2 / (tau^2 + se^2); faktor = 1 + gewicht * abweichung: Zu- oder Abschlag auf den Best Estimate aus fremden Pools;
-#'   je_klasse, je_jahr = dieselbe Abweichung je Klasse (nur offene Schäden) und Jahresgruppe, leer = Poolzeilen ohne fremdes Gegenstück in Prozent.
+#'   gewicht = tau^2 / (tau^2 + se^2); faktor = 1 + gewicht * abweichung: Zu- oder Abschlag auf den Best Estimate aus fits[[1]];
+#'   bei nur einem eigenen Schaden ist se = NA, gewicht = 0 und faktor = 1;
+#'   je_klasse, je_jahr = dieselbe Abweichung je Klasse (nur offene Schäden) und Jahresgruppe, NA ohne erwartete fremde Zahlung;
+#'   schaeden = verschiedene offene Schäden; leer = Poolzeilen ohne fremdes Gegenstück in Prozent.
 fremdpool_pruefen <- function(rows, fremd, reserve_classes, start_of_tail, end_of_tail, growth = 1, tau = 0.2, B = 50,
                               fits = fremd_fits(fremd, reserve_classes, start_of_tail, end_of_tail, growth, B)) {
    f <- fits[[1]]; r <- jahresergebnisse(rows, f, growth); stopifnot("keine erwarteten Zahlungen" = sum(r$soll) > 0)
-   abw <- function(D, soll, id) { a <- sum(D) / sum(soll); e <- rowsum(D - a * soll, id)[, 1]; n <- length(e)
+   abw <- function(D, soll, id) { if (sum(soll) <= 0) return(c(abweichung = NA, se = NA)); a <- sum(D) / sum(soll); e <- rowsum(D - a * soll, id)[, 1]; n <- length(e)
       c(abweichung = a, se = if (n > 1) sqrt(n / (n - 1) * sum(e^2)) / sum(soll) else NA) }
    a <- abw(r$D, r$soll, r$id)
    vf <- if (length(fits) > 2) var(vapply(fits[-1], function(b) { x <- jahresergebnisse(rows, b, growth); sum(x$D) / sum(x$soll) }, 0)) else 0
-   se <- sqrt(a[["se"]]^2 + vf); z <- tau^2 / (tau^2 + se^2)
-   teil <- function(r, g) { x <- t(vapply(split(r, g, drop = TRUE), function(x) c(schaeden = length(unique(x$id)), 100 * abw(x$D, x$soll, x$id)), numeric(3)))
+   se <- sqrt(a[["se"]]^2 + vf); z <- if (is.na(se)) 0 else tau^2 / (tau^2 + se^2)
+   teil <- function(r, g) { x <- t(vapply(split(r, g, drop = TRUE), function(x) c(schaeden = length(unique(x$id[x$k > 0])), 100 * abw(x$D, x$soll, x$id)), numeric(3)))
       data.frame(gruppe = rownames(x), x, z = x[, 2] / x[, 3], row.names = NULL) }
    n0 <- f$n[cbind(r$k + 1L, pmin(r$d, start_of_tail) - 1L)] == 0; offen <- r$k > 0
    list(abweichung = 100 * a[["abweichung"]], se = 100 * se, z = a[["abweichung"]] / se, grenze = 100 * (abs(a[["abweichung"]]) + 1.645 * se),
