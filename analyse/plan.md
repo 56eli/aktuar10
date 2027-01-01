@@ -30,9 +30,9 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
 | H4 | nicht widerlegt | in den gesicherten Zellen; teilweise selbstverständlich |
 | H5 | **Teil 1 knapp gescheitert**, Teil 2 gehalten | 2,97 % Alarm bei m = 8, sonst 4,1 bis 7,3 %. 20 % Abweichung bei m ≤ 8 in höchstens 45 % gefunden |
 | H6 | gehalten, eine Zelle offen | m = 1 gegen `test_dann`: −7,9 ± 4,3, nach der Regel „gleich“ |
-| H7 | **gescheitert** | nur bei m = 40 schlechter als eigene Pools (1,1 Punkte). Die Zeile `andere_welt` ist für `kombi` kaum schwer genug |
+| H7 | **im Mittel gescheitert, in einzelnen Welten gehalten** | im Mittel nur bei m = 40 gesichert schlechter als eigene Pools (1,1 Punkte). Je Welt in 12 von 36 Zellen schlechter, in D bis zu 15 Punkte (Runde 1, `sim_mischen_welt.csv`) |
 | H8 | **Teil 1 gehalten, Teil 2 gescheitert** | früherer Tail macht aus −60 bis −77 % bei 6 bis 10 Jahren eine große Überschätzung; er hilft nur bei 14 Jahren |
-| H9 | gehalten | nachträglich gesehen, nicht vorhergesagt: `fremd_faktor` ist bei `tau0.2` noch besser als `fremd` |
+| H9 | gehalten, eine Zelle offen | bei 20 neuen Schäden und 14 Jahren ist `fremd` gegen `kombi` „gleich“ (Runde 1). Nachträglich gesehen, nicht vorhergesagt: `fremd_faktor` ist bei `tau0.2` noch besser als `fremd` |
 
 ## Einstellungen
 
@@ -47,3 +47,9 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
 - **1. Januar 2027, 17:20 UTC,** nach 40 von 160 Seeds je Welt: zusätzlich Median des absoluten Fehlers und Anteil der Bestände mit mehr als 20 und 50 % Fehler (`sim_ausreisser.csv`). Grund: In Welt A bestimmen wenige Bestände mit sehr großem Fehler den RMSE. Hauptmaß und Regel bleiben.
 - **1. Januar 2027, nach der Hauptsimulation, vor dem Lauf `sim_jung_fremd.R`:** Die Hauptsimulation zeigt, dass kurze Geschichte einen großen systematischen Fehler macht, den der Bootstrap nicht sieht. Damit bekäme der eigene Best Estimate in `kombi` zu viel Gewicht. Empfehlen würden wir dort fremde Pools allein, simuliert ist das nicht. Darum zusätzlich: Unternehmen mit 6 bis 54 Jahren Geschichte, 5 und 20 neue Schäden je Jahr, s = 13, Welten A bis D, Seeds 3001 bis 3100, Fälle `tau0.2` und `andere_welt`. Erwartung **H9**: Unter 20 Jahren Geschichte ist `fremd` im Fall `tau0.2` besser als `sicr` und `kombi`, ab 30 Jahren ist `kombi` nicht schlechter als `fremd`.
 - **1. Januar 2027, nach allen Läufen:** `fremdpool_pruefen()` gibt `je_klasse` nur noch für offene Schäden aus. Alle in der Simulation benutzten Werte (Gesamtabweichung, z, Gewicht, Faktor) bleiben gleich, die Blöcke wurden darum nicht neu gerechnet.
+- **Runde 1, 1. Januar 2027** (Befund: `pruefung/befund1.md`). Alles hier ist nach Sicht der Ergebnisse dazugekommen.
+  - `auswertung.R` gibt zusätzlich aus: Mischen gegen eigene Pools je Welt, Standardfehler der RMSE, Verteilung der Obergrenze. Die vorhandenen CSV sind unverändert.
+  - Nachträgliche Regel `kombi_still`: mischen, wenn |z| ≤ 2, sonst eigene Pools. Grund: Mischen verliert in einzelnen Welten bis zu 15 Punkte. Empfohlen ab rund 150 eigenen Schäden. Gegenprobe nur an den Seeds 1 bis 40; neue Seeds stehen aus.
+  - `sim_jung_fremd.R` zieht für die Standardfehler ganze Seeds, weil der Unternehmensfaktor in allen vier Welten derselbe ist. Ein Urteil kippt: `tau0.2`, m = 20, 14 Jahre, `fremd` gegen `kombi` ist jetzt „gleich“. H9 war mit „besser“ vorhergesagt und gilt dort nicht mehr als gesichert.
+  - `bestand_pruefen()` zählt für `jahre` nur offene Schäden; fehlende Werte sind jetzt ein Fehler. Die in der Simulation benutzten Werte ändern sich dadurch nicht, die Blöcke wurden nicht neu gerechnet.
+  - `beispiel.R` zählt im Rückvergleich nur die Schäden der benutzten Zeilen (37 statt 41); RMSE und Mittel bleiben gleich.

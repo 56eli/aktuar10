@@ -27,22 +27,26 @@ besuche <- function(fit, claims) {
 }
 
 
+# Fehlende Werte würden die Ergebnisse stumm zu NA machen
+.ohne_na <- function(x, spalten) if (anyNA(x[spalten])) stop("fehlende Werte (NA) in den Spalten ", toString(spalten[vapply(x[spalten], anyNA, NA)]), call. = FALSE)
+
+
 #' Schnelle Prüfung des eigenen Bestands
 #'
 #' @param B Ziehungen des Bootstraps über ganze Schäden. Bestand und Klassengrenzen bleiben fest.
 #' @param level Preisniveau, siehe be_per_claim()
 #' @returns Liste: groesse (siehe bestandsgroesse()), be = Best Estimate, se = Bootstrap-Standardfehler in Prozent von be
-#'   (NA bei nur einem Schaden in den Pools), jahre = ältestes Entwicklungsjahr in den Pools: unter 20 sind eigene Pools ungeeignet, auch bei
-#'   kleinem se, leer = Anteil der erwarteten offenen Schadenjahre, die auf einen leeren Pool treffen (sicr zahlt dort nichts), in Prozent,
+#'   (NA bei nur einem Schaden in den Pools; 0, wenn alle Schäden gleich verlaufen sind, das ist keine Genauigkeit), jahre = ältestes Entwicklungsjahr eines offenen Schadens in den Pools: unter 20 sind
+#'   eigene Pools ungeeignet, auch bei kleinem se, leer = Anteil der erwarteten offenen Schadenjahre, die auf einen leeren Pool treffen (sicr zahlt dort nichts), in Prozent,
 #'   leere_pools = diese Pools (Klasse, Jahr; Jahr = start_of_tail steht für den Tail).
 bestand_pruefen <- function(rows, claims, reserve_classes, start_of_tail, end_of_tail, growth = 1, B = 200, level = 1) {
-   claims <- claims[claims$R >= 1, ]; rows <- rows[rows$d <= end_of_tail, ]
-   stopifnot("keine offenen Schäden vor end_of_tail" = any(claims$d < end_of_tail), "keine Poolzeilen" = nrow(rows) > 0)
+   .ohne_na(rows, c("id", "d", "R", "Z", "X")); .ohne_na(claims, c("d", "R")); claims <- claims[claims$R >= 1, ]; rows <- rows[rows$d <= end_of_tail, ]
+   stopifnot("keine offenen Schäden vor end_of_tail" = any(claims$d < end_of_tail), "keine offenen Poolzeilen" = any(rows$R >= 1))
    f <- sicr_be(rows, reserve_classes, start_of_tail, end_of_tail, growth); be <- sum(be_per_claim(f, claims, level))
    bs <- vapply(seq_len(B), function(b) sum(be_per_claim(sicr_be(rows, reserve_classes, start_of_tail, end_of_tail, growth, claim_weights(rows)), claims, level)), 0)
    q <- besuche(f, claims)[-1, -1, drop = FALSE]; col <- pmin(seq(2, end_of_tail), start_of_tail) - 1L
    n0 <- f$n[-1, col, drop = FALSE] == 0; w <- which(rowsum(t(q * n0), col) > 1e-9, arr.ind = TRUE)
-   list(groesse = bestandsgroesse(rows, end_of_tail), be = be, se = if (length(unique(rows$id)) > 1) 100 * sd(bs) / be else NA_real_, jahre = max(rows$d),
+   list(groesse = bestandsgroesse(rows, end_of_tail), be = be, se = if (length(unique(rows$id)) > 1) 100 * sd(bs) / be else NA_real_, jahre = max(rows$d[rows$R >= 1]),
         leer = 100 * sum(q[n0]) / sum(q),
         leere_pools = data.frame(Klasse = unname(w[, 2]), Jahr = unname(w[, 1]) + 1L))
 }
@@ -63,8 +67,8 @@ jahresergebnisse <- function(rows, fit, growth = 1) {
 
 #' Werte aus den fremden Pools: Liste aus der Schätzung und B Bootstrap-Ziehungen über fremde Schäden. Leere Pools vor dem Tail
 #' werden mit dem nächsten Jahr gefüllt.
-fremd_fits <- function(fremd, reserve_classes, start_of_tail, end_of_tail, growth = 1, B = 50) lapply(0:B, function(b)
-   sicr_be(fremd, reserve_classes, start_of_tail, end_of_tail, growth, if (b > 0) claim_weights(fremd), fill = TRUE))
+fremd_fits <- function(fremd, reserve_classes, start_of_tail, end_of_tail, growth = 1, B = 50) { .ohne_na(fremd, c("id", "d", "R", "Z", "X"))
+   lapply(0:B, function(b) sicr_be(fremd, reserve_classes, start_of_tail, end_of_tail, growth, if (b > 0) claim_weights(fremd), fill = TRUE)) }
 
 
 #' Passen fremde Pools zum eigenen Bestand?
@@ -82,7 +86,7 @@ fremd_fits <- function(fremd, reserve_classes, start_of_tail, end_of_tail, growt
 #'   schaeden = verschiedene offene Schäden; leer = Poolzeilen ohne fremdes Gegenstück in Prozent.
 fremdpool_pruefen <- function(rows, fremd, reserve_classes, start_of_tail, end_of_tail, growth = 1, tau = 0.2, B = 50,
                               fits = fremd_fits(fremd, reserve_classes, start_of_tail, end_of_tail, growth, B)) {
-   f <- fits[[1]]; r <- jahresergebnisse(rows, f, growth); stopifnot("keine erwarteten Zahlungen" = sum(r$soll) > 0)
+   f <- fits[[1]]; .ohne_na(rows, c("id", "d", "R", "Z", "X")); r <- jahresergebnisse(rows, f, growth); stopifnot("keine erwarteten Zahlungen" = sum(r$soll) > 0)
    abw <- function(D, soll, id) { if (sum(soll) <= 0) return(c(abweichung = NA, se = NA)); a <- sum(D) / sum(soll); e <- rowsum(D - a * soll, id)[, 1]; n <- length(e)
       c(abweichung = a, se = if (n > 1) sqrt(n / (n - 1) * sum(e^2)) / sum(soll) else NA) }
    a <- abw(r$D, r$soll, r$id)

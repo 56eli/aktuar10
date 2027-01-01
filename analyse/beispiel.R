@@ -25,12 +25,12 @@ if ("rueck" %in% was) {
       z <- hist[hist$cal > t & hist$cal <= t + h & hist$id %in% cl$id, ]; id <- unique(r$id); a <- r[order(r$d), ]; a <- a[!duplicated(a$id), ]; hoch <- a$id[a$R >= median(a$R)]
       do.call(rbind, lapply(1:30, function(i) { set.seed(1000 * i + t); do.call(rbind, lapply(c(1, 2, 4, 8, 16), function(te) {
          k <- sample(id, length(id) %/% te); q <- r[r$id %in% k, ]; rc <- classes_volume(q$R[q$d <= eot], 5)
-         y <- data.frame(lage = "zufall", verfahren = c("sicr", "sicr_grob", "eine_klasse", "quote", "quote_s3"), v = c(vor(sicr_be(q, rc, s, eot), cl), vor(sicr_be(q, classes_volume(q$R[q$d <= eot], 3), 8, eot), cl), vor(sicr_be(q, 1, s, eot), cl), vq(q, s, cl), vq(q, 3, cl)) / sum(z$Z) - 1)
+         ns <- length(unique(q$id[q$R >= 1 & q$d <= eot])); y <- data.frame(lage = "zufall", schaeden = ns, verfahren = c("sicr", "sicr_grob", "eine_klasse", "quote", "quote_s3"), v = c(vor(sicr_be(q, rc, s, eot), cl), vor(sicr_be(q, classes_volume(q$R[q$d <= eot], 3), 8, eot), cl), vor(sicr_be(q, 1, s, eot), cl), vq(q, s, cl), vq(q, 3, cl)) / sum(z$Z) - 1)
          if (te > 1) { te2 <- te / 2; k <- sample(hoch, length(hoch) %/% te2); q <- r[r$id %in% k, ]; fr <- r[!r$id %in% hoch, ]; ch <- cl[!cl$id %in% setdiff(a$id, hoch), ]; zi <- sum(z$Z[z$id %in% ch$id])
             rc <- classes_volume(q$R[q$d <= eot], 5); rf <- classes_volume(fr$R[fr$d <= eot], 5); ei <- vor(sicr_be(q, rc, s, eot), ch); ff <- fremd_fits(fr, rf, s, eot, 1, 15); f <- vapply(ff, vor, 0, ch)
             b <- vapply(1:40, function(j) vor(sicr_be(q, rc, s, eot, 1, claim_weights(q)), ch), 0); m <- be_mischen(ei, 100 * sd(b) / ei, f[1], .2, sd(f[-1]) / f[1]); an <- fremdpool_pruefen(q, fr, rf, s, eot, 1, fits = ff)
-            y <- rbind(y, data.frame(lage = "hohe Reserven", verfahren = c("eigen", "fremd", "kombi", "z"), v = c(c(ei, f[1], m$be) / zi - 1, an$z))) }
-         data.frame(t, i, teil = te, schaeden = length(unique(q$id[q$R >= 1])), y) })) })) }, mc.cores = 4))
+            y <- rbind(y, data.frame(lage = "hohe Reserven", schaeden = length(unique(q$id[q$R >= 1 & q$d <= eot])), verfahren = c("eigen", "fremd", "kombi", "z"), v = c(c(ei, f[1], m$be) / zi - 1, an$z))) }
+         data.frame(t, i, teil = te, y) })) })) }, mc.cores = 4))
    a <- aggregate(v ~ teil + lage + verfahren, x, function(v) c(mittel = 100 * mean(v), rmse = 100 * sqrt(mean(v^2)))); a <- data.frame(a[1:3], a$v); n <- aggregate(schaeden ~ teil + lage, x, mean); a <- merge(a, n)
    i <- a$verfahren == "z"; zz <- x[x$verfahren == "z", ]; al <- aggregate(v ~ teil, zz, function(v) 100 * mean(abs(v) > 2)); names(al)[2] <- "alarm"
    aus(a[!i, ][order(a$lage[!i], a$teil[!i], a$verfahren[!i]), ], "beispiel_rueckvergleich"); aus(al, "beispiel_rueck_alarm")

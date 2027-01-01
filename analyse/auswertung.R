@@ -46,6 +46,17 @@ gg <- list(c("fremd", "sicr"), c("kombi", "sicr"), c("kombi", "fremd"), c("kombi
 h <- do.call(rbind, lapply(faelle, function(n) do.call(rbind, lapply(gg, function(i) je(W[[n]], "m", function(y) data.frame(fall = n, a = i[1], b = i[2], paar(y[[i[1]]], y[[i[2]]])))))))
 h <- h[!is.na(h$diff), ]; aus(h, "sim_paare")
 
+# Runde 1: Mischen je Welt, Streuung des RMSE selbst, Obergrenze. kombi_still = mischen, wenn |z| <= 2, sonst eigene Pools (nachträglich gesehen, siehe Plan)
+zz <- setNames(z$z, paste(z$fall, z$welt, z$seed, z$m))
+mw <- do.call(rbind, lapply(faelle, function(n) je(W[[n]], c("m", "welt"), function(y) { a <- abs(zz[paste(n, y$welt, y$seed, y$m)]); still <- ifelse(is.finite(a) & a > 2, y$sicr, y$kombi)
+   data.frame(fall = n, sicr = rmse(y$sicr), kombi = rmse(y$kombi), kombi_still = rmse(still), paar(y$kombi, y$sicr)) }))); aus(mw, "sim_mischen_welt")
+aus(je(mw, c("m", "fall"), function(y) data.frame(sicr = sqrt(mean(y$sicr^2)), kombi = sqrt(mean(y$kombi^2)), kombi_still = sqrt(mean(y$kombi_still^2)), verlust_max = max(y$kombi - y$sicr), verlust_max_still = max(y$kombi_still - y$sicr),
+   besser = sum(y$urteil == "besser"), schlechter = sum(y$urteil == "schlechter"))), "sim_mischen_kurz")
+bse <- function(e) { set.seed(1); sd(replicate(400, rmse(sample(e, replace = TRUE)))) }
+ms <- je(p, c("m", "welt"), function(y) data.frame(schaeden = mean(y$schaeden), fehler = rmse(y$e), se = bse(y$e), ohne_groessten = rmse(y$e[-which.max(abs(y$e))]))); ms <- rbind(ms, je(p, "m", function(y) { set.seed(1); w <- split(y$e, y$welt); data.frame(welt = "alle", schaeden = mean(y$schaeden), fehler = rmse(y$e),
+   se = sd(replicate(400, rmse(unlist(lapply(w, sample, replace = TRUE))))), ohne_groessten = rmse(y$e[-which.max(abs(y$e))])) })[names(ms)]); aus(ms, "sim_groesse_se")
+zg <- z[z$fall == "gleich", ]; zg$grenze <- abs(zg$abw) + qnorm(.95) * zg$se; aus(je(zg, "m", function(y) data.frame(unter20 = 100 * mean(y$grenze < 20, na.rm = TRUE), median = median(y$grenze, na.rm = TRUE), ohne = mean(!is.finite(y$grenze)))), "sim_obergrenze")
+
 # 7 junge Unternehmen
 j <- do.call(rbind, lapply(list.files(T, "^jung_[A-D]_[0-9]+\\.rds$", full.names = TRUE), readRDS)); if (!is.null(j)) { j$e <- 100 * j$e
    aus(je(j, c("s", "jahre", "m"), function(y) data.frame(schaeden = mean(y$schaeden), fehler = rmse(y$e), mittel = mean(y$e), se_boot = sqrt(mean(y$se^2, na.rm = TRUE)), leer = mean(y$leer))), "sim_jung") }

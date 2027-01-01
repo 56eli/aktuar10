@@ -10,10 +10,10 @@ Frage aus [aktuar3, Issue 82](https://github.com/56eli/aktuar3/issues/82) zu [si
 
 ## Kurz
 
-- **Mindestgröße:** Eine harte Schwelle gibt es nicht. In vier künstlichen Beständen brauchte sicr rund 150 verschiedene Schäden mit offener Reserve in den Pools für 20 % Fehler der Gesamtreserve und rund 600 für 10 %, je nach Bestand ein Drittel weniger oder gut doppelt so viele. Dazu mindestens 20 Jahre Geschichte.
+- **Mindestgröße:** Eine harte Schwelle gibt es nicht. In vier künstlichen Beständen brauchte sicr rund 150 verschiedene Schäden mit offener Reserve in den Pools für 20 % Fehler der Gesamtreserve und rund 600 für 10 %, je nach Bestand ein Drittel weniger oder gut doppelt so viele. Dazu mindestens 20 Jahre Geschichte, besser deutlich mehr.
 - **Schnelle Prüfung:** erst die Länge der Geschichte ansehen, dann `bestand_pruefen()`: Fehler und leere Pools in Sekunden. Über 30 % ist die Anzeige selbst unzuverlässig.
-- **Fremde Pools:** gleiche Definitionen, Preise und Klassen; nicht zusammenwerfen, sondern beide Ergebnisse mit `be_mischen()` gewichten. Unter 20 Jahren Geschichte nur das fremde Ergebnis, mal `faktor`.
-- **Eignung prüfen:** `fremdpool_pruefen()` findet grobe Fehler. Unter etwa 265 eigenen Schäden kann ein bestandener Test die Eignung nicht bestätigen.
+- **Fremde Pools:** gleiche Definitionen, Preise und Klassen; nicht zusammenwerfen, sondern beide Ergebnisse mit `be_mischen()` gewichten. Ab rund 150 eigenen Schäden nur, wenn `fremdpool_pruefen()` nicht anschlägt (|z| ≤ 2): Passt die Abwicklung nicht, kann Mischen den Fehler verdoppeln. Unter 20 Jahren Geschichte nur das fremde Ergebnis, mal `faktor`.
+- **Eignung prüfen:** `fremdpool_pruefen()` findet grobe Fehler. Bestätigen kann er die Eignung selten: Die Obergrenze der Abweichung lag meist erst ab rund 650 eigenen Schäden unter 20 %, selbst bei genau passenden Pools.
 
 Text und Code stammen von Claude (KI); eine fachliche Prüfung durch einen Aktuar steht aus.
 
@@ -55,7 +55,7 @@ sim <- sicr(large_claims_list = liste, first_orig_year = 1989, last_orig_year = 
 be_sicr <- sum(sim[, , "Claim_payments"][liste$Claim_id, ])       # zu vergleichen mit be_exakt
 ```
 
-`p$jahre` ist das älteste Entwicklungsjahr in den eigenen Pools. Liegt es unter 20, ist `p$se` zu optimistisch; dann statt `be_mischen()`: `be_exakt * t$faktor`.
+`p$jahre` ist das älteste Entwicklungsjahr, in dem ein eigener Schaden noch offen war. Liegt es unter 20, ist `p$se` zu optimistisch; dann statt `be_mischen()`: `be_exakt * t$faktor`. Ab 20 Jahren und rund 150 eigenen Schäden: bei `abs(t$z) > 2` nicht mischen, sondern die Ursache suchen und bis dahin `p$be` nehmen.
 
 `fremd_fits()` füllt leere fremde Pools mit dem nächsten Jahr, sicr zahlt dort nichts. Nur ohne leere fremde Pools stimmen `be_exakt` und `be_sicr` überein; sonst `be_exakt` verwenden.
 
@@ -84,7 +84,9 @@ Hypothesen, Regel und Urteile: [analyse/plan.md](analyse/plan.md).
 ## Offene Punkte
 
 - Die Streuung zwischen Unternehmen (τ = 20 %) ist gesetzt, nicht an echten Daten geschätzt.
-- Fremde Pools wurden nur als großer, reifer Bestand simuliert. Ein ungünstigerer Gegenfall für das Mischen fehlt.
+- Fremde Pools wurden nur als großer, reifer Bestand simuliert. Ein ungünstigerer Gegenfall als Welt D mit anderer Abwicklung ist denkbar.
+- „Mischen nur, wenn der Test schweigt“ ist nachträglich gefunden; ein Lauf mit neuen Beständen steht aus.
+- In Runde 1 nicht nachgerechnet: die Blöcke von Welt D und der jungen Unternehmen, `satz2.R`, `rauschen.R`, die Teilbestände des Beispiels und die Literatur.
 - Renten, Spätschäden und Rückversicherung sind nicht untersucht.
 
 ## Quellen
