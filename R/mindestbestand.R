@@ -75,7 +75,7 @@ fremd_fits <- function(fremd, reserve_classes, start_of_tail, end_of_tail, growt
 #' @returns Liste: abweichung = Summe D / Summe erwartete Zahlung in Prozent (positiv: eigene Schäden sind teurer als die fremden Pools),
 #'   se, z = abweichung / se; grenze = |abweichung| + 1.645 se: so groß kann die Abweichung noch sein;
 #'   gewicht = tau^2 / (tau^2 + se^2); faktor = 1 + gewicht * abweichung: Zu- oder Abschlag auf den Best Estimate aus fremden Pools;
-#'   je_klasse, je_jahr = dieselbe Abweichung je Klasse und Jahresgruppe, leer = Poolzeilen ohne fremdes Gegenstück in Prozent.
+#'   je_klasse, je_jahr = dieselbe Abweichung je Klasse (nur offene Schäden) und Jahresgruppe, leer = Poolzeilen ohne fremdes Gegenstück in Prozent.
 fremdpool_pruefen <- function(rows, fremd, reserve_classes, start_of_tail, end_of_tail, growth = 1, tau = 0.2, B = 50,
                               fits = fremd_fits(fremd, reserve_classes, start_of_tail, end_of_tail, growth, B)) {
    f <- fits[[1]]; r <- jahresergebnisse(rows, f, growth); stopifnot("keine erwarteten Zahlungen" = sum(r$soll) > 0)
@@ -84,12 +84,12 @@ fremdpool_pruefen <- function(rows, fremd, reserve_classes, start_of_tail, end_o
    a <- abw(r$D, r$soll, r$id)
    vf <- if (length(fits) > 2) var(vapply(fits[-1], function(b) { x <- jahresergebnisse(rows, b, growth); sum(x$D) / sum(x$soll) }, 0)) else 0
    se <- sqrt(a[["se"]]^2 + vf); z <- tau^2 / (tau^2 + se^2)
-   teil <- function(g) { x <- t(vapply(split(r, g, drop = TRUE), function(x) c(schaeden = length(unique(x$id)), 100 * abw(x$D, x$soll, x$id)), numeric(3)))
+   teil <- function(r, g) { x <- t(vapply(split(r, g, drop = TRUE), function(x) c(schaeden = length(unique(x$id)), 100 * abw(x$D, x$soll, x$id)), numeric(3)))
       data.frame(gruppe = rownames(x), x, z = x[, 2] / x[, 3], row.names = NULL) }
    n0 <- f$n[cbind(r$k + 1L, pmin(r$d, start_of_tail) - 1L)] == 0; offen <- r$k > 0
    list(abweichung = 100 * a[["abweichung"]], se = 100 * se, z = a[["abweichung"]] / se, grenze = 100 * (abs(a[["abweichung"]]) + 1.645 * se),
-        gewicht = z, faktor = 1 + z * a[["abweichung"]], je_klasse = teil(r$k),
-        je_jahr = teil(cut(r$d, unique(c(2, 4, 7, 10, start_of_tail, end_of_tail + 1)), right = FALSE)), leer = 100 * mean(n0[offen]))
+        gewicht = z, faktor = 1 + z * a[["abweichung"]], je_klasse = teil(r[offen, ], r$k[offen]),
+        je_jahr = teil(r, cut(r$d, unique(c(2, 4, 7, 10, start_of_tail, end_of_tail + 1)), right = FALSE)), leer = 100 * mean(n0[offen]))
 }
 
 

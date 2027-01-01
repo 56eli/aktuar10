@@ -20,6 +20,20 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
 - **H7** (soll scheitern können) In der Zeile `andere_welt` stimmen Ablauf und Höhe nicht. Dort ist `kombi` bei mittlerer Größe schlechter als eigene Pools.
 - **H8** Junge Unternehmen: Unter 14 Jahren Geschichte unterschätzt sicr mit s = 13 stark, egal wie viele Schäden es sind. Ein früherer Tail hilft.
 
+## Urteile (nach der Auswertung)
+
+| | Urteil | Grund |
+|---|---|---|
+| H1 | gehalten | c von 192 bis 352, Verhältnis 1,8. Aber Exponent −0,59 ± 0,04 statt −0,5, einzelne Zellen beim 0,6- bis 2,9-Fachen der Regel |
+| H2 | gehalten | kein einfaches Verfahren in allen Welten besser. Im Mittel haben sie bis m = 12 den kleineren RMSE, wegen weniger Ausreißer von sicr |
+| H3 | **gescheitert** | bei höchstens 1 % leeren Pools liegt angezeigt / wirklich je Zelle zwischen 0,49 und 1,60. Nach Anzeigehöhe gruppiert stimmt es bis 30 % auf gut ein Zehntel |
+| H4 | nicht widerlegt | in den gesicherten Zellen; teilweise selbstverständlich |
+| H5 | **Teil 1 knapp gescheitert**, Teil 2 gehalten | 2,97 % Alarm bei m = 8, sonst 4,1 bis 7,3 %. 20 % Abweichung bei m ≤ 8 in höchstens 45 % gefunden |
+| H6 | gehalten, eine Zelle offen | m = 1 gegen `test_dann`: −7,9 ± 4,3, nach der Regel „gleich“ |
+| H7 | **gescheitert** | nur bei m = 40 schlechter als eigene Pools (1,1 Punkte). Die Zeile `andere_welt` ist für `kombi` kaum schwer genug |
+| H8 | **Teil 1 gehalten, Teil 2 gescheitert** | früherer Tail macht aus −60 bis −77 % bei 6 bis 10 Jahren eine große Überschätzung; er hilft nur bei 14 Jahren |
+| H9 | gehalten | nachträglich gesehen, nicht vorhergesagt: `fremd_faktor` ist bei `tau0.2` noch besser als `fremd` |
+
 ## Einstellungen
 
 - Welten A, B, C, D (aus aktuar8). 1, 2, 3, 5, 8, 12, 20, 40, 80 neue Großschäden je Jahr, 54 Anfalljahre, Pools aus 10 Kalenderjahren. T = 50, s = 13, 5 Klassen gleichen Volumens, Inflation 3 %.
@@ -32,3 +46,4 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
 
 - **1. Januar 2027, 17:20 UTC,** nach 40 von 160 Seeds je Welt: zusätzlich Median des absoluten Fehlers und Anteil der Bestände mit mehr als 20 und 50 % Fehler (`sim_ausreisser.csv`). Grund: In Welt A bestimmen wenige Bestände mit sehr großem Fehler den RMSE. Hauptmaß und Regel bleiben.
 - **1. Januar 2027, nach der Hauptsimulation, vor dem Lauf `sim_jung_fremd.R`:** Die Hauptsimulation zeigt, dass kurze Geschichte einen großen systematischen Fehler macht, den der Bootstrap nicht sieht. Damit bekäme der eigene Best Estimate in `kombi` zu viel Gewicht. Empfehlen würden wir dort fremde Pools allein, simuliert ist das nicht. Darum zusätzlich: Unternehmen mit 6 bis 54 Jahren Geschichte, 5 und 20 neue Schäden je Jahr, s = 13, Welten A bis D, Seeds 3001 bis 3100, Fälle `tau0.2` und `andere_welt`. Erwartung **H9**: Unter 20 Jahren Geschichte ist `fremd` im Fall `tau0.2` besser als `sicr` und `kombi`, ab 30 Jahren ist `kombi` nicht schlechter als `fremd`.
+- **1. Januar 2027, nach allen Läufen:** `fremdpool_pruefen()` gibt `je_klasse` nur noch für offene Schäden aus. Alle in der Simulation benutzten Werte (Gesamtabweichung, z, Gewicht, Faktor) bleiben gleich, die Blöcke wurden darum nicht neu gerechnet.

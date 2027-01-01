@@ -1,4 +1,4 @@
-# Wertet die Blöcke der Hauptsimulation nach analyse/plan.md aus. Ausgabe sim_*.csv, hypothesen.csv
+# Wertet die Blöcke der Hauptsimulation nach analyse/plan.md aus. Ausgabe sim_*.csv
 E <- "analyse/ergebnisse/"; T <- paste0(E, "teile/")
 aus <- function(x, n) { write.csv(x, paste0(E, n, ".csv"), row.names = FALSE); cat("\n", n, "\n"); print(x, digits = 3, row.names = FALSE) }
 B <- lapply(list.files(T, "^[A-D]_[0-9]+\\.rds$", full.names = TRUE), readRDS)

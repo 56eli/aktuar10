@@ -32,17 +32,22 @@
 ## Phasen
 
 - [x] Vorarbeiten lesen, R und sicr einrichten
-- [ ] Theorie und Funktionen, Tests
-- [ ] `analyse/plan.md`, danach Hauptsimulation
-- [ ] Beispieldaten und Rückvergleich
-- [ ] Paper, README, Workflows
+- [x] Theorie und Funktionen, Tests
+- [x] `analyse/plan.md`, danach Hauptsimulation
+- [x] Beispieldaten und Rückvergleich
+- [x] Paper, README, Workflows
 - [ ] Draft-PR, Review, CI
 
-**Nächster Schritt:** Funktionen und Tests. **Vorläufige Antwort:** noch keine.
+**Nächster Schritt:** Runde 1 mit `/aktuar-resume <PR>`, sobald Review und CI erledigt sind.
+
+**Vorläufige Antwort:** keine harte Schwelle; rund 150 Schäden in den Pools für 20 % Fehler, rund 600 für 10 %, dazu mindestens 20 Jahre Geschichte. Kleinere Bestände: eigenes und fremdes Ergebnis nach Genauigkeit mischen, bei kurzer Geschichte nur fremde Pools mal Faktor.
 
 ## Ausgeschieden
 
-(noch nichts)
+- Einfachere Verfahren für kleine Bestände: bei keiner Größe in allen Welten besser.
+- Leere Pools mit dem Nachbarjahr füllen: kein Gewinn.
+- Früherer Tail für junge Unternehmen: bei 6 bis 10 Jahren große Überschätzung.
+- Eigene und fremde Zeilen zusammenlegen, nur Lücken füllen, den Test entscheiden lassen: meist schlechter als Mischen.
 
 ## Einrichten
 

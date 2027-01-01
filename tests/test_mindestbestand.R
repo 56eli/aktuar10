@@ -35,7 +35,7 @@ p <- bestand_pruefen(q, cl, 1, 5, 6, B = 2); ok(all.equal(p$be, 17) && all.equal
 
 # 5. Passende fremde Pools: eigene = fremde Zeilen ergibt vor dem Tail genau null; Zahlungen mal 1,3 ergibt 30 %
 v <- f$rows[f$rows$d < s, ]
-a <- fremdpool_pruefen(v, f$rows, rc, s, eot, g, B = 0); ok(abs(a$abweichung) < 1e-8 && all(abs(a$je_klasse$abweichung[-1]) < 1e-8), "eigene Zeilen gegen sich selbst: 0")
+a <- fremdpool_pruefen(v, f$rows, rc, s, eot, g, B = 0); ok(abs(a$abweichung) < 1e-8 && nrow(a$je_klasse) == 5 && all(abs(a$je_klasse$abweichung) < 1e-8), "eigene Zeilen gegen sich selbst: 0")
 v$Z <- 1.3 * v$Z; a <- fremdpool_pruefen(v, f$rows, rc, s, eot, g, B = 0); ok(abs(a$abweichung - 30) < 1e-8, "eigene Zahlungen 30 % höher: 30 %")
 ok(all.equal(a$faktor, 1 + a$gewicht * .3) && all.equal(a$gewicht, .04 / (.04 + (a$se / 100)^2)), "Gewicht und Faktor")
 

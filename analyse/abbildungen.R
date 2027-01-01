@@ -1,5 +1,5 @@
 # Abbildungen des Papers, nach auswertung.R starten (braucht ggplot2)
-suppressMessages(library(ggplot2)); E <- "analyse/ergebnisse/"; dir.create("paper/abb", FALSE, TRUE); lies <- function(n) read.csv(paste0(E, n, ".csv"))
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8")); suppressMessages(library(ggplot2)); E <- "analyse/ergebnisse/"; dir.create("paper/abb", FALSE, TRUE); lies <- function(n) read.csv(paste0(E, n, ".csv"))
 ink <- "#191919"; mut <- "#666666"; F3 <- c("#2a78d6", "#1baf7a", "#eda100", "#4a3aa7")
 th <- theme_minimal(base_size = 9) + theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#e7e7e7", linewidth = .3),
    axis.text = element_text(colour = mut), axis.title = element_text(colour = mut), strip.text = element_text(colour = ink, face = "bold", hjust = 0),
