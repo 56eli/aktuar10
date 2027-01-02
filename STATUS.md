@@ -40,7 +40,7 @@
 - [x] Runde 1: Zahlen und Code (`pruefung/befund1.md`)
 - [x] Runde 2: Methode (`pruefung/befund2.md`)
 
-**Nächster Schritt:** Runde 3 mit `/aktuar-resume https://github.com/56eli/aktuar10/pull/2` in einer neuen Sitzung. Runde 2 liegt auf dem Branch `pc1/charming-faraday-28uok2` und muss vorher in den Branch des PR. Aus Runde 2 offen: Grenze zwischen 20 und 30 Jahren Geschichte, 20 Kalenderjahre zusammen mit fremden Pools, Wirkung des bekannten Preisniveaus im Rückvergleich.
+**Nächster Schritt:** Runde 3 mit `/aktuar-resume https://github.com/56eli/aktuar10/pull/2` in einer neuen Sitzung. Aus Runde 2 offen: Grenze zwischen 20 und 30 Jahren Geschichte, 20 Kalenderjahre zusammen mit fremden Pools, Wirkung des bekannten Preisniveaus im Rückvergleich.
 
 **Vorläufige Antwort:** keine harte Schwelle; rund 150 Schäden in den Pools für 20 % Fehler, rund 600 für 10 %, bei Pools aus 10 Kalenderjahren und mindestens 20 Jahren Geschichte. Unter rund 100 Schäden 20 Kalenderjahre, wenn die Abwicklung gleich geblieben ist. Kleinere Bestände: eigenes und fremdes Ergebnis nach Genauigkeit mischen (ab rund 150 eigenen Schäden und 30 Jahren Geschichte nur, wenn der Test nicht anschlägt), unter 20 Jahren nur das fremde Ergebnis.
 
