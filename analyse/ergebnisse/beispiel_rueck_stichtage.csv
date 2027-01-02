@@ -1,0 +1,38 @@
+"teil","lage","verfahren","v"
+2,"hohe Reserven","eigen",19.364785434774
+4,"hohe Reserven","eigen",19.4890200791295
+8,"hohe Reserven","eigen",18.1039577288314
+16,"hohe Reserven","eigen",17.3965497212506
+1,"zufall","eine_klasse",9.8726430703632
+2,"zufall","eine_klasse",9.82266890998529
+4,"zufall","eine_klasse",10.4990566929016
+8,"zufall","eine_klasse",10.6363928818119
+16,"zufall","eine_klasse",14.0247063771878
+2,"hohe Reserven","fremd",13.1814448852032
+4,"hohe Reserven","fremd",13.1814448852032
+8,"hohe Reserven","fremd",13.1814448852032
+16,"hohe Reserven","fremd",13.1814448852032
+2,"hohe Reserven","kombi",12.6961727389394
+4,"hohe Reserven","kombi",11.5880180526952
+8,"hohe Reserven","kombi",12.0979218578769
+16,"hohe Reserven","kombi",11.2162575034421
+1,"zufall","quote",8.85418773761609
+2,"zufall","quote",8.50847134667128
+4,"zufall","quote",9.0929558538647
+8,"zufall","quote",9.5332884135307
+16,"zufall","quote",10.8451699747107
+1,"zufall","quote_s3",8.94749241812713
+2,"zufall","quote_s3",8.43207689381777
+4,"zufall","quote_s3",9.14444142194583
+8,"zufall","quote_s3",9.80232519339967
+16,"zufall","quote_s3",10.1657663458873
+1,"zufall","sicr",10.8884371333952
+2,"zufall","sicr",10.5628998234842
+4,"zufall","sicr",11.0767688756638
+8,"zufall","sicr",11.1799884466989
+16,"zufall","sicr",11.0639557314613
+1,"zufall","sicr_grob",11.0676314753426
+2,"zufall","sicr_grob",10.8146531395483
+4,"zufall","sicr_grob",11.7619242550203
+8,"zufall","sicr_grob",11.7656929419087
+16,"zufall","sicr_grob",12.1693371442717

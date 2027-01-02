@@ -1,0 +1,52 @@
+\section{Was den Fehler bestimmt}\label{theorie}
+
+\textbf{Bezeichnungen.} sicr zieht je offenem Schaden und Entwicklungsjahr $d$ einen Vorgänger aus dem Pool der Schäden gleicher Reserveklasse $k$: Zahlung $Z$ und Reserve $X$ am Jahresende. $\hat\mu_d(k)$ ist die mittlere Zahlung im Pool, $\hat P_d(k,j)$ der Anteil, der in Klasse $j$ landet, $\gamma$ eins plus Inflation. Ohne Simulation gilt für den Erwartungswert $\hat V_T=0$ und
+\begin{equation}
+\hat V_{d-1}(k)=\gamma\Bigl(\hat\mu_d(k)+\sum_j\hat P_d(k,j)\,\hat V_d(j)\Bigr).\label{rek}
+\end{equation}
+Im Tail ab Jahr $s$ gibt es einen Pool je Klasse, und die Zahlung wird mit $f(d)=1-\frac{d-s}{T-s+1}$ skaliert. Ist ein Pool leer, setzt sicr eine Ersatzzeile mit Zahlung 0 und gleicher Klasse ein. $\hat q_d(k)$ sei die nach (\ref{rek}) erwartete Zahl der Schäden des Bestands, die im Jahr $d$ aus Pool $k$ ziehen, und $d_0$ das Entwicklungsjahr eines Schadens am Stichtag.
+
+\begin{satz}[Zerlegung]\label{zerlegung}
+Sei $V$ eine beliebige Wertfunktion mit $V_T=0$, etwa die aus fremden Pools. Für eine Poolzeile aus Klasse $k$ und Jahr $d$ sei
+\[D=\gamma\bigl(Z+V_d(X)\bigr)-V_{d-1}(k)\]
+das \emph{Jahresergebnis} (im Tail mit skalierter Zahlung) und $\bar D_d(k)$ das Mittel über den eigenen Pool. Dann gilt für einen Schaden mit Klasse $k_0$ am Ende des Jahres $d_0$
+\[\hat V_{d_0}(k_0)-V_{d_0}(k_0)=\sum_{d>d_0}\gamma^{\,d-d_0-1}\sum_k \hat q_d(k)\,\bar D_d(k).\]
+\end{satz}
+\begin{proof}
+Mittelt man $D$ über den Pool, so ist $\bar D_d(k)=\gamma\bigl(\hat\mu_d(k)+\sum_j\hat P_d(k,j)V_d(j)\bigr)-V_{d-1}(k)$. Abgezogen von (\ref{rek}) bleibt
+$\hat V_{d-1}(k)-V_{d-1}(k)=\bar D_d(k)+\gamma\sum_j\hat P_d(k,j)\bigl(\hat V_d(j)-V_d(j)\bigr)$. Wiederholtes Einsetzen bis $T$, wo beide Werte null sind, liefert die Summe; die Produkte der $\hat P$ sind gerade die erwarteten Besuche $\hat q_d(k)$.
+\end{proof}
+Der Abstand zwischen eigenem und fremdem Best Estimate besteht also nur aus Jahresergebnissen, die jeder am eigenen Bestand nachrechnen kann. Das ist der Test in Abschnitt~\ref{fremd}.
+
+\textbf{Annahme M.} Schäden sind voneinander unabhängig. Kennt man die Vergangenheit eines Schadens, hängen Zahlung und nächste Klasse im Mittel nur von Jahr und Klasse ab. $V$ seien die wahren Werte; dann hat $D$ bei gegebener Vergangenheit den Mittelwert null.
+
+\begin{satz}[Mittlerer Fehler vor dem Tail]\label{leer}
+Unter Annahme M, mit einem eigenen Pool für jedes Jahr und festem Beobachtungszeitraum je Schaden, ist der mittlere Fehler des geschätzten Best Estimate gleich dem mittleren Beitrag der leeren Pools, $\E\sum\gamma^{\,d-d_0-1}\hat q_d(k)\,\bigl(\gamma V_d(k)-V_{d-1}(k)\bigr)$, summiert über leere Pools. Sind alle besuchten Pools besetzt, ist sicr erwartungstreu, und die Varianz ist
+\[\E\sum_{d}\sum_k\Bigl(\sum_{d_0<d}\gamma^{\,d-d_0-1}\hat q^{(d_0)}_d(k)\Bigr)^2\frac{\sigma_d^2(k)}{n_d(k)},\]
+mit $n_d(k)$ Schäden im Pool, $\sigma^2_d(k)$ der Varianz von $D$ darin und $\hat q^{(d_0)}$ den Besuchen der Schäden, die am Stichtag im Jahr $d_0$ stehen.
+\end{satz}
+\begin{proof}
+Sei $\mathcal F_d$ alles, was bis zum Ende des Entwicklungsjahres $d-1$ aller Schäden geschehen ist. $n_d(k)$ ist dann bekannt, ebenso $\hat q_d(k)$: Es hängt nur von $\hat P_j$ mit $j<d$ und von Schäden mit $d_0<d$ ab. Darum darf der reservierte Bestand derselbe sein, aus dem die Pools stammen. Ist Pool $(d,k)$ besetzt, folgt $\E[\bar D_d(k)\mid\mathcal F_d]=0$ aus M. Ist er leer, steht dort die Ersatzzeile mit $Z=0$ und gleicher Klasse, also $\bar D_d(k)=\gamma V_d(k)-V_{d-1}(k)$. Erwartungswert von Satz~\ref{zerlegung} bilden ergibt die erste Aussage. Zur Varianz: Beiträge verschiedener Jahre sind unkorreliert, weil der spätere bei gegebenem $\mathcal F_d$ den Mittelwert null hat; innerhalb eines Jahres sind verschiedene Pools bei gegebenem $\mathcal F_d$ unabhängig mit Varianz $\sigma_d^2(k)/n_d(k)$.
+\end{proof}
+Solange der Wert eines offenen Schadens über das Jahr durch Zahlungen sinkt ($\gamma V_d(k)<V_{d-1}(k)$), drücken leere Pools den Best Estimate nach unten. Ein Pool mit im Mittel $\lambda$ Schäden ist bei zufälliger Zahl der Schäden (Poisson) mit Wahrscheinlichkeit $e^{-\lambda}$ leer: bei drei Schäden in 5~\% der Fälle, bei fünf in 0,7~\%. Im Tail gilt der Satz nur näherungsweise, weil dort Jahre zusammengelegt sind.
+
+\textbf{Näherung (Faustregel).} Wächst der Bestand bei gleicher Zusammensetzung auf das $a$-Fache, wachsen $n_d(k)$, $\hat q$ und der Best Estimate je um $a$. Die Varianz in Satz~\ref{leer} wächst dann um $a$, der relative Fehler fällt mit $1/\sqrt a$:
+\begin{equation}\text{Fehler der Summe}\approx c/\sqrt N,\qquad N=\text{verschiedene Schäden mit offener Reserve in den Pools.}\label{faust}\end{equation}
+Auch der Zufall der künftigen Abwicklung fällt mit $1/\sqrt N$. Aus der Theorie folgt also \emph{keine} Schwelle, unter der das Verfahren versagt. Eine Mindestgröße ergibt sich erst aus einer Toleranz und aus den leeren Pools.
+
+\begin{satz}[Eigene und fremde Pools]\label{misch}
+Der eigene Best Estimate habe relativ zum wahren Wert die Fehlervarianz $\sigma_E^2$, der fremde $\tau^2+\sigma_F^2$ (Abweichung zwischen den Unternehmen plus Schätzfehler der fremden Pools), beide mit Mittelwert null und unkorreliert. Das beste Gewicht für den eigenen ist
+\[w=\frac{\tau^2+\sigma_F^2}{\tau^2+\sigma_F^2+\sigma_E^2},\]
+und die Fehlervarianz der Mischung, $\sigma_E^2(\tau^2+\sigma_F^2)/(\sigma_E^2+\tau^2+\sigma_F^2)$, ist kleiner als beide. Fremde Pools allein sind genau dann besser als eigene, wenn $\tau^2+\sigma_F^2<\sigma_E^2$.
+\end{satz}
+\begin{proof}
+$w^2\sigma_E^2+(1-w)^2(\tau^2+\sigma_F^2)$ ist quadratisch in $w$; Ableitung null setzen und einsetzen.
+\end{proof}
+
+\begin{satz}[Was ein Test bestätigen kann]\label{test}
+Die gemessene Abweichung $A$ sei normalverteilt um die wahre Abweichung $\delta$ mit Standardfehler $\mathrm{se}$. Der Test „$|A|>2\,\mathrm{se}$“ findet eine Abweichung $\delta=2\,\mathrm{se}$ nur in der Hälfte der Fälle; für 80~\% braucht es $\delta\ge2{,}84\,\mathrm{se}$. Mit 95~\% Sicherheit ist $|\delta|\le|A|+1{,}645\,\mathrm{se}$.
+\end{satz}
+\begin{proof}
+Für $\delta>0$ ist $P(A>2\,\mathrm{se})=\Phi(\delta/\mathrm{se}-2)$; das ist $0{,}5$ bei $\delta=2\,\mathrm{se}$ und $0{,}8$ bei $\delta/\mathrm{se}=2{,}84$ (die Gegenseite trägt unter $0{,}01~\%$ bei). Für $\delta\ge0$ verlangt $\delta>|A|+1{,}645\,\mathrm{se}$, dass $A<\delta-1{,}645\,\mathrm{se}$, und das hat höchstens Wahrscheinlichkeit 5~\%; für $\delta<0$ ebenso.
+\end{proof}
+Ein Test ohne Befund bestätigt also nichts, wenn $\mathrm{se}$ groß ist. Bestätigen kann nur die Obergrenze $|A|+1{,}645\,\mathrm{se}$, und auch sie nur die Abweichung $\delta$, die $A$ misst: die der bisherigen Zahlungen. Für den Best Estimate gilt sie nur, wenn die Abweichung in allen Klassen und Jahren denselben Prozentsatz hat.
