@@ -79,8 +79,9 @@ fremd_fits <- function(fremd, reserve_classes, start_of_tail, end_of_tail, growt
 #' @param B Bootstrap-Ziehungen über fremde Schäden, 0 = Unsicherheit der fremden Pools weglassen
 #' @param fits Ausgabe von fremd_fits(), wenn dieselben fremden Pools mehrfach gebraucht werden
 #' @returns Liste: abweichung = Summe D / Summe erwartete Zahlung in Prozent (positiv: eigene Schäden sind teurer als die fremden Pools),
-#'   se, z = abweichung / se; grenze = |abweichung| + 1.645 se: so groß kann die Abweichung noch sein;
-#'   gewicht = tau^2 / (tau^2 + se^2); faktor = 1 + gewicht * abweichung: Zu- oder Abschlag auf den Best Estimate aus fits[[1]];
+#'   se, z = abweichung / se; grenze = |abweichung| + 1.645 se: so groß kann die Abweichung der bisherigen Zahlungen noch sein,
+#'   nicht die des Best Estimate (bei anderem Ablauf in späten Jahren kann sie größer sein);
+#'   gewicht = tau^2 / (tau^2 + se^2); faktor = 1 + gewicht * abweichung: Zu- oder Abschlag auf den Best Estimate aus fits[[1]], nur sinnvoll, wenn die Abweichung in allen Jahren gleich ist;
 #'   bei nur einem eigenen Schaden ist se = NA, gewicht = 0 und faktor = 1;
 #'   je_klasse, je_jahr = dieselbe Abweichung je Klasse (nur offene Schäden) und Jahresgruppe, NA ohne erwartete fremde Zahlung;
 #'   schaeden = verschiedene offene Schäden; leer = Poolzeilen ohne fremdes Gegenstück in Prozent.

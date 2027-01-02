@@ -12,8 +12,8 @@ Frage aus [aktuar3, Issue 82](https://github.com/56eli/aktuar3/issues/82) zu [si
 
 - **Mindestgröße:** Eine harte Schwelle gibt es nicht. In vier künstlichen Beständen brauchte sicr rund 150 verschiedene Schäden mit offener Reserve in den Pools für 20 % Fehler der Gesamtreserve und rund 600 für 10 %, je nach Bestand ein Drittel weniger oder gut doppelt so viele. Dazu mindestens 20 Jahre Geschichte, besser deutlich mehr.
 - **Schnelle Prüfung:** erst die Länge der Geschichte ansehen, dann `bestand_pruefen()`: Fehler und leere Pools in Sekunden. Über 30 % ist die Anzeige selbst unzuverlässig.
-- **Fremde Pools:** gleiche Definitionen, Preise und Klassen; nicht zusammenwerfen, sondern beide Ergebnisse mit `be_mischen()` gewichten. Ab rund 150 eigenen Schäden nur, wenn `fremdpool_pruefen()` nicht anschlägt (|z| ≤ 2): Passt die Abwicklung nicht, kann Mischen den Fehler verdoppeln. Unter 20 Jahren Geschichte nur das fremde Ergebnis, mal `faktor`.
-- **Eignung prüfen:** `fremdpool_pruefen()` findet grobe Fehler. Bestätigen kann er die Eignung selten: Die Obergrenze der Abweichung lag meist erst ab rund 650 eigenen Schäden unter 20 %, selbst bei genau passenden Pools.
+- **Fremde Pools:** gleiche Definitionen, Preise und Klassen; nicht zusammenwerfen, sondern beide Ergebnisse mit `be_mischen()` gewichten. Ab rund 150 eigenen Schäden nur, wenn `fremdpool_pruefen()` nicht anschlägt (|z| ≤ 2): Passt die Abwicklung nicht, kann Mischen den Fehler verdoppeln. Das gilt ab 30 Jahren Geschichte; bei 20 Jahren immer mischen, darunter nur das fremde Ergebnis nehmen.
+- **Eignung prüfen:** `fremdpool_pruefen()` findet grobe Fehler. Bestätigen kann er die Eignung selten: Die Obergrenze der Abweichung lag meist erst ab rund 650 eigenen Schäden unter 20 %, selbst bei genau passenden Pools. Sie gilt für die bisherigen Zahlungen, nicht für den Best Estimate.
 
 Text und Code stammen von Claude (KI); eine fachliche Prüfung durch einen Aktuar steht aus.
 
@@ -55,7 +55,7 @@ sim <- sicr(large_claims_list = liste, first_orig_year = 1989, last_orig_year = 
 be_sicr <- sum(sim[, , "Claim_payments"][liste$Claim_id, ])       # zu vergleichen mit be_exakt
 ```
 
-`p$jahre` ist das älteste Entwicklungsjahr, in dem ein eigener Schaden noch offen war. Liegt es unter 20, ist `p$se` zu optimistisch; dann statt `be_mischen()`: `be_exakt * t$faktor`. Ab 20 Jahren und rund 150 eigenen Schäden: bei `abs(t$z) > 2` nicht mischen, sondern die Ursache suchen und bis dahin `p$be` nehmen.
+`p$jahre` ist das älteste Entwicklungsjahr, in dem ein eigener Schaden noch offen war. Liegt es unter 20, ist `p$se` zu optimistisch; dann statt `be_mischen()` nur `be_exakt` nehmen (`t$faktor` nur, wenn das Unternehmen aus fachlichem Grund in allen Jahren gleich abweicht). Ab 30 Jahren und rund 150 eigenen Schäden: bei `abs(t$z) > 2` nicht mischen, sondern die Ursache suchen und bis dahin `p$be` nehmen.
 
 `fremd_fits()` füllt leere fremde Pools mit dem nächsten Jahr, sicr zahlt dort nichts. Nur ohne leere fremde Pools stimmen `be_exakt` und `be_sicr` überein; sonst `be_exakt` verwenden.
 
@@ -70,6 +70,10 @@ Aufrufe aus dem Repo-Verzeichnis, Zeiten auf 4 Kernen. Nach Änderungen an `R/` 
 | `analyse/auswertung.R` | wertet die Blöcke aus: übrige `sim_*.csv` | unter 1 min |
 | `analyse/sim_jung_fremd.R` | junge Unternehmen mit fremden Pools: `sim_jung_fremd*.csv` | 4 min |
 | `analyse/beispiel.R teil` und `… rueck` | Beispieldaten und Rückvergleich: `beispiel_*.csv` | wenige Minuten |
+| `analyse/sim_fenster.R 6001 6100 4` | Pools aus 10 oder 20 Jahren, mit und ohne Trend: Blöcke `fenster_*` | rund 25 min |
+| `pruefung/befund2_sim.R` | neue Bestände, drei Arten der Abweichung: Blöcke `r2_*`, Aufruf im Kopf des Skripts | siehe Skript |
+| `analyse/auswertung2.R` | wertet `fenster_*` und `r2_*` aus: `sim_fenster*.csv`, `sim2_*.csv` | unter 1 min |
+| `analyse/beispiel_fenster.R` | Rückvergleich mit 10 und 20 Jahren: `beispiel_fenster.csv` | 1 min |
 | `analyse/rauschen.R`, `analyse/satz2.R` | Zufall der Abwicklung, Zahlenprobe zu Satz 2 | je unter 2 min |
 | `analyse/abbildungen.R` | Abbildungen des Papers | Sekunden |
 
@@ -86,7 +90,8 @@ Hypothesen, Regel und Urteile: [analyse/plan.md](analyse/plan.md).
 
 - Die Streuung zwischen Unternehmen (τ = 20 %) ist gesetzt, nicht an echten Daten geschätzt.
 - Fremde Pools wurden nur als großer, reifer Bestand simuliert. Ein ungünstigerer Gegenfall als Welt D mit anderer Abwicklung ist denkbar.
-- „Mischen nur, wenn der Test schweigt“ ist nachträglich gefunden; ein Lauf mit neuen Beständen steht aus.
+- „Mischen nur, wenn der Test schweigt“: zwischen 20 und 30 Jahren Geschichte nicht simuliert.
+- Rückvergleich auf dem Preisniveau 2023: Wie viel die bekannte Teuerung ausmacht, ist nicht gemessen.
 - In Runde 1 nicht nachgerechnet: die Blöcke von Welt D und der jungen Unternehmen, `satz2.R`, `rauschen.R`, die Teilbestände des Beispiels und die Literatur.
 - Renten, Spätschäden und Rückversicherung sind nicht untersucht.
 

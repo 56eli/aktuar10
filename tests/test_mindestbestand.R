@@ -73,6 +73,10 @@ set.seed(1); u <- bestand_pruefen(g1, g2, 1, 5, 50, B = 20); set.seed(1); v <- b
 ok(u$se > 0 && all.equal(v$be, 2 * u$be) && all.equal(v$se, u$se), "Preisniveau ändert be, nicht se")
 lx <- fr[fr$d != 3, ]; e4 <- data.frame(id = 1:4, d = c(2, 2, 3, 3), R = c(1000, 1000, 1000, 0), Z = c(8, 12, 10, 0), X = 0)
 ok(all.equal(fremdpool_pruefen(e4, lx, 1, 5, 6, B = 0)$leer, 100 / 3), "leer: Anteil an den offenen Poolzeilen")
+# Runde 2: Die Obergrenze gilt für die bisherigen Zahlungen, nicht für den Best Estimate. Früh wie fremd, spät doppelt so hoch: kein Alarm, wahre Abweichung weit über der Obergrenze
+set.seed(2); reihe <- function(ids, spaet, jahre) do.call(rbind, lapply(ids, function(i) { q <- pmax(0, rnorm(jahre, .1, .02)) * c(rep(1, 3), rep(spaet, 3))[seq_len(jahre)]; data.frame(id = i, d = seq_len(jahre) + 1, R = 1000, Z = 1000 * q, X = 1000) }))
+fp <- reihe(1:400, 1, 6); ep <- reihe(1:200, 2, 3); voll <- reihe(1:400, 2, 6); cl0 <- data.frame(id = 1, d = 4, R = 1000); a <- fremdpool_pruefen(ep, fp, 1, 5, 7, B = 0)
+be0 <- function(r) sum(be_per_claim(sicr_be(r, 1, 5, 7), cl0)); ok(abs(a$z) < 2 && a$grenze < 10 && 100 * (be0(voll) / be0(fp) - 1) > 30, "Obergrenze deckt späte Abweichungen nicht")
 na <- function(x) { m <- try(x, silent = TRUE); inherits(m, "try-error") && grepl("fehlende Werte", m) }; g3 <- g1; g3$Z[1] <- NA; g4 <- fr; g4$R[1] <- NA
 ok(na(bestand_pruefen(g3, g2, 1, 5, 50, B = 2)) && na(fremdpool_pruefen(g3, fr, 1, 5, 6, B = 2)) && na(fremd_fits(g4, 1, 5, 6)) && na(bestand_pruefen(g1, transform(g2, R = NA), 1, 5, 50, B = 2)), "NA: klare Meldung statt stummem NA")
 
