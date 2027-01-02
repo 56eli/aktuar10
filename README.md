@@ -10,7 +10,7 @@ Frage aus [aktuar3, Issue 82](https://github.com/56eli/aktuar3/issues/82) zu [si
 
 ## Kurz
 
-- **Mindestgröße:** Eine harte Schwelle gibt es nicht. In vier künstlichen Beständen brauchte sicr rund 150 verschiedene Schäden mit offener Reserve in den Pools für 20 % Fehler der Gesamtreserve und rund 600 für 10 %, je nach Bestand ein Drittel weniger oder gut doppelt so viele. Dazu mindestens 20 Jahre Geschichte, besser deutlich mehr.
+- **Mindestgröße:** Eine harte Schwelle gibt es nicht. In vier künstlichen Beständen brauchte sicr rund 150 verschiedene Schäden mit offener Reserve in den Pools für 20 % Fehler der Gesamtreserve und rund 600 für 10 %, je nach Bestand ein Drittel weniger oder gut doppelt so viele. Dazu mindestens 20 Jahre Geschichte, besser deutlich mehr. Die Zahlen gelten für Pools aus 10 Kalenderjahren; unter rund 100 Schäden waren 20 in der Simulation besser, wenn sich die Abwicklung nicht ändert; in den Beispieldaten nicht.
 - **Schnelle Prüfung:** erst die Länge der Geschichte ansehen, dann `bestand_pruefen()`: Fehler und leere Pools in Sekunden. Über 30 % ist die Anzeige selbst unzuverlässig.
 - **Fremde Pools:** gleiche Definitionen, Preise und Klassen; nicht zusammenwerfen, sondern beide Ergebnisse mit `be_mischen()` gewichten. Ab rund 150 eigenen Schäden nur, wenn `fremdpool_pruefen()` nicht anschlägt (|z| ≤ 2): Passt die Abwicklung nicht, kann Mischen den Fehler verdoppeln. Das gilt ab 30 Jahren Geschichte; bei 20 Jahren immer mischen, darunter nur das fremde Ergebnis nehmen.
 - **Eignung prüfen:** `fremdpool_pruefen()` findet grobe Fehler. Bestätigen kann er die Eignung selten: Die Obergrenze der Abweichung lag meist erst ab rund 650 eigenen Schäden unter 20 %, selbst bei genau passenden Pools. Sie gilt für die bisherigen Zahlungen, nicht für den Best Estimate.
@@ -70,7 +70,7 @@ Aufrufe aus dem Repo-Verzeichnis, Zeiten auf 4 Kernen. Nach Änderungen an `R/` 
 | `analyse/auswertung.R` | wertet die Blöcke aus: übrige `sim_*.csv` | unter 1 min |
 | `analyse/sim_jung_fremd.R` | junge Unternehmen mit fremden Pools: `sim_jung_fremd*.csv` | 4 min |
 | `analyse/beispiel.R teil` und `… rueck` | Beispieldaten und Rückvergleich: `beispiel_*.csv` | wenige Minuten |
-| `analyse/sim_fenster.R 6001 6100 4` | Pools aus 10 oder 20 Jahren, mit und ohne Trend: Blöcke `fenster_*` | rund 25 min |
+| `analyse/sim_fenster.R 6001 6100 4` | Pools aus 10 oder 20 Jahren, mit und ohne Trend: Blöcke `fenster_*` | rund 15 min |
 | `pruefung/befund2_sim.R` | neue Bestände, drei Arten der Abweichung: Blöcke `r2_*`, Aufruf im Kopf des Skripts | siehe Skript |
 | `analyse/auswertung2.R` | wertet `fenster_*` und `r2_*` aus: `sim_fenster*.csv`, `sim2_*.csv` | unter 1 min |
 | `analyse/beispiel_fenster.R` | Rückvergleich mit 10 und 20 Jahren: `beispiel_fenster.csv` | 1 min |
@@ -85,12 +85,14 @@ Hypothesen, Regel und Urteile: [analyse/plan.md](analyse/plan.md).
 |---|---|---|
 | Entwurf | Paper, Funktionen, Simulation | vier Erwartungen ganz oder teilweise gescheitert (H3, H5, H7, H8) |
 | 1 | Mischen nur, wenn der Test schweigt; Verlust je Welt, Unsicherheit der Fehlerzahlen, Verteilung der Obergrenze; neue Tests | „Mischen ist die sichere Wahl“ (in Welt D bis zu 15 Punkte schlechter); Obergrenze unter 20 % „ab 265 Schäden“ (meist erst ab rund 650); `jahre` zählte geschlossene Schäden mit |
+| 2 | neue Bestände für die Mischregel; Pools aus 20 statt 10 Jahren; zwei weitere Arten der Abweichung; Rückvergleich mit beiden Fenstern | Korrekturfaktor für junge Unternehmen (bei anderem Ablauf 5 bis 12 Punkte schlechter); „zu klein für sicr heißt zu klein für eigene Daten“; Obergrenze als Grenze für den Best Estimate; Testregel schon ab 20 Jahren Geschichte (erst ab 30); H10 zur Hälfte |
 
 ## Offene Punkte
 
 - Die Streuung zwischen Unternehmen (τ = 20 %) ist gesetzt, nicht an echten Daten geschätzt.
 - Fremde Pools wurden nur als großer, reifer Bestand simuliert. Ein ungünstigerer Gegenfall als Welt D mit anderer Abwicklung ist denkbar.
 - „Mischen nur, wenn der Test schweigt“: zwischen 20 und 30 Jahren Geschichte nicht simuliert.
+- 20 Kalenderjahre in den Pools und fremde Pools zusammen sind nicht simuliert. Die Grenze von rund 100 Schäden ist nachträglich gefunden.
 - Rückvergleich auf dem Preisniveau 2023: Wie viel die bekannte Teuerung ausmacht, ist nicht gemessen.
 - In Runde 1 nicht nachgerechnet: die Blöcke von Welt D und der jungen Unternehmen, `satz2.R`, `rauschen.R`, die Teilbestände des Beispiels und die Literatur.
 - Renten, Spätschäden und Rückversicherung sind nicht untersucht.

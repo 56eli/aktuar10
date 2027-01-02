@@ -1,4 +1,4 @@
-# Runde 2: wertet die neuen Bestände aus (analyse/plan.md, Runde 2). Eingaben: teile/fenster_*.rds (sim_fenster.R), teile/r2_*.rds (pruefung/befund2_sim.R), teile/fensterbsp.rds (beispiel_fenster.R)
+# Runde 2: wertet die neuen Bestände aus (analyse/plan.md, Runde 2). Eingaben: teile/fenster_*.rds (sim_fenster.R), teile/r2_*.rds (pruefung/befund2_sim.R)
 # Werte: RMSE in %, Mittel der vier Welten. SE: Bootstrap über Seeds, gemeinsam für alle Welten. "besser": mindestens 1 Punkt und mindestens 2 SE
 E <- "analyse/ergebnisse/"; options(width = 200)
 aus <- function(x, n) { write.csv(x, paste0(E, n, ".csv"), row.names = FALSE); cat("\n", n, "\n"); print(x, digits = 3, row.names = FALSE) }

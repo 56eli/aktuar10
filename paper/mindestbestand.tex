@@ -1,16 +1,17 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[ngerman]{babel}
-\usepackage[margin=2.5cm]{geometry}\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype}
+\usepackage[margin=2.25cm]{geometry}\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype}
 \usepackage{float}\usepackage[hidelinks]{hyperref}\usepackage{icomma}
 \newtheorem{satz}{Satz}\newcommand{\E}{\mathbb{E}}
 \setlength{\belowcaptionskip}{.5em}\emergencystretch=3em\setlength{\parskip}{.45em}\setlength{\parindent}{0pt}
 \title{Wie groß muss ein Bestand für sicr sein?\\[.3em]\large Mindestgröße, schnelle Prüfung und fremde Pools für kleine Unternehmen}
 \author{Claude (KI)}\date{Januar 2027}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.7}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
 \begin{document}\maketitle\vspace{-2.5em}
 
 \section*{Antworten in Kürze}
 \begin{enumerate}\setlength{\itemsep}{.25em}
-\item \textbf{Wie groß muss der Bestand sein?} Zählen Sie die verschiedenen Großschäden mit offener Reserve in Ihren Pools. Für einen Fehler der Gesamtreserve von 20~\% brauchen Sie rund 150, für 10~\% rund 600. Eine harte Schwelle gibt es nicht. Auch ein einfaches Verfahren auf denselben Daten war bei keiner Größe verlässlich besser. Zu klein für sicr heißt also: zu klein für eigene Daten. \emph{Schwächster Punkt:} Die Zahlen stammen aus vier künstlichen Beständen; je nach Bestand braucht man ein Drittel weniger oder gut doppelt so viele Schäden.
+\item \textbf{Wie groß muss der Bestand sein?} Zählen Sie die verschiedenen Großschäden mit offener Reserve in Ihren Pools. Für einen Fehler der Gesamtreserve von 20~\% brauchen Sie rund 150, für 10~\% rund 600. Eine harte Schwelle gibt es nicht. Das gilt für Pools aus 10 Kalenderjahren. Haben Sie weniger als rund 100 Schäden und hat sich Ihre Abwicklung nicht geändert, nehmen Sie 20 Jahre: In der Simulation senkte das den Fehler deutlich, in den Beispieldaten nicht. \emph{Schwächster Punkt:} Die Zahlen stammen aus vier künstlichen Beständen, in denen sich nichts ändert; je nach Bestand braucht man ein Drittel weniger oder gut doppelt so viele Schäden.
 \item \textbf{Wie prüft man das schnell?} Zuerst die Geschichte: Reicht sie weniger als 20 Jahre zurück, sind eigene Pools ungeeignet, egal wie viele Schäden es sind; auch bei 20 Jahren überschätzt sicr noch um etwa 10~\%. Danach \texttt{bestand\_pruefen()} aufrufen. Die Funktion braucht Sekunden und nennt den Schätzfehler und den Anteil leerer Pools. \emph{Schwächster Punkt:} Über 30~\% angezeigtem Fehler ist die Anzeige selbst nicht mehr verlässlich, und bei zu kurzer Geschichte ist sie viel zu niedrig.
 \item \textbf{Was ist bei fremden Pools zu beachten?} Gleiche Schadendefinition, gleiches Preisniveau, gleiche Klassengrenzen und vergleichbare Reservierung. Werfen Sie die Daten nicht zusammen. Rechnen Sie einmal mit eigenen und einmal mit fremden Pools und mischen Sie beide Ergebnisse nach ihrer Genauigkeit (\texttt{be\_mischen()}). Ab rund 150 eigenen Schäden mischen Sie nur, wenn der Test aus Antwort 4 schweigt; sonst bleiben Sie bei den eigenen Pools, bis die Ursache geklärt ist. Die Testbedingung gilt ab 30 Jahren Geschichte; bei 20 Jahren immer mischen, darunter nur das fremde Ergebnis nehmen. \emph{Schwächster Punkt:} Der Gewinn hängt daran, wie ähnlich die Unternehmen sind, und das müssen Sie selbst einschätzen. Passt die fremde Abwicklung nicht, kann Mischen ohne den Test den Fehler verdoppeln.
 \item \textbf{Gibt es Prüfungen, die die Anwendbarkeit bestätigen?} Ja, aber kleine Bestände können wenig bestätigen. \texttt{fremdpool\_pruefen()} vergleicht Ihre tatsächliche Abwicklung mit den fremden Pools. Lesen Sie die \emph{Obergrenze} der Abweichung, nicht nur „Test bestanden“. Unter 20~\% lag sie meist erst ab rund 650 eigenen Schäden, selbst wenn die fremden Pools genau passten. \emph{Schwächster Punkt:} Die Obergrenze gilt für die bisherigen Zahlungen. Läuft die Abwicklung in späten Jahren anders, kann der Best Estimate stärker abweichen, ohne dass der Test es merkt. Wer klein genug ist, um fremde Pools zu brauchen, kann ihre Eignung statistisch kaum belegen; dann zählt das fachliche Urteil.
@@ -24,7 +25,7 @@ sicr simuliert jeden Großschaden Jahr für Jahr. Zahlung und neue Reserve werde
 
 Der DAV-Ergebnisbericht (2025, 3.2.4) warnt, eine zu kleine Datenbasis könne dazu führen, „dass die Methode nicht sinnvoll anwendbar ist“, und empfiehlt einen früheren Tail, gröbere Klassen oder externe Pools, „wobei die Anwendbarkeit genau geprüft werden sollte“. Eine Zahl oder ein Prüfverfahren nennt er nicht. Murphy und McLennan (2006, S.~208) berichten für ein verwandtes Verfahren brauchbare Ergebnisse ab 200 Großschäden, ohne Beleg.
 
-\textbf{Künstliche Bestände.} Ob ein Verfahren richtig liegt, sieht man nur, wenn man die Wahrheit kennt. Wir benutzen die vier künstlichen Welten aus aktuar8. In A und D sind Zahlungen proportional zur Reserve, in B hängen sie an ihrer absoluten Höhe, in C am Rang der Reserve im Jahr; in D ist zusätzlich die Verteilung der Reserven jedes Jahr gleich. Ein Bestand hat 1 bis 80 neue Großschäden im Jahr, 54 Anfalljahre und Pools aus den letzten 10 Kalenderjahren. Bei 20 neuen Schäden im Jahr ist er etwa so groß wie die Beispieldaten von sicr. Gerechnet wird mit 5 Klassen gleichen Volumens, Tail ab Jahr 13, Ende nach Jahr 50 und 3~\% Inflation, mit 160 Beständen je Welt und Größe.
+\textbf{Künstliche Bestände.} Ob ein Verfahren richtig liegt, sieht man nur, wenn man die Wahrheit kennt. Wir benutzen die vier künstlichen Welten aus aktuar8. In A und D sind Zahlungen proportional zur Reserve, in B hängen sie an ihrer absoluten Höhe, in C am Rang der Reserve im Jahr; in D ist zusätzlich die Verteilung der Reserven jedes Jahr gleich. Ein Bestand hat 1 bis 80 neue Großschäden im Jahr, 54 Anfalljahre und Pools aus den letzten 10 Kalenderjahren (eine Setzung; 20 Jahre in Abschnitt~\ref{groesse}). Bei 20 neuen Schäden im Jahr ist er etwa so groß wie die Beispieldaten von sicr. Gerechnet wird mit 5 Klassen gleichen Volumens, Tail ab Jahr 13, Ende nach Jahr 50 und 3~\% Inflation, mit 160 Beständen je Welt und Größe.
 
 \textbf{Maß.} „Fehler“ meint durchweg den Fehler des geschätzten Best Estimate der Summe gegen den wahren, als Wurzel des mittleren quadratischen Fehlers (RMSE) in Prozent. Der Zufall der künftigen Abwicklung kommt hinzu: bei 20 neuen Schäden im Jahr 5 bis 8~\%, bei einem 24 bis 34~\%. „Besser“ heißt: mindestens 1 Prozentpunkt und mindestens 2 Standardfehler. Regel und Erwartungen standen vor der Simulation fest; \texttt{analyse/plan.md} nennt auch, welche davon scheiterten.
 
@@ -32,12 +33,12 @@ Der DAV-Ergebnisbericht (2025, 3.2.4) warnt, eine zu kleine Datenbasis könne da
 
 \section{Mindestgröße}\label{groesse}
 
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{abb/fehler.pdf}
+\begin{figure}[htbp]\centering\includegraphics[width=.8\textwidth]{abb/fehler.pdf}
 \caption{Fehler von sicr mit eigenen Pools in vier künstlichen Welten. Beide Achsen logarithmisch.}\label{abbfehler}\end{figure}
 
 Der Fehler fällt mit der Zahl der Schäden, ohne Knick (Abbildung~\ref{abbfehler}). Die Konstante der Faustregel (\ref{faust}) haben wir an getrennten Beständen bestimmt: $c=241$.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Schäden in den Pools, die für einen Fehler $x$ nötig sind: $N=(c/x)^2$.}\label{tabn}
 \begin{tabular}{lrrrrr}\toprule
 Fehler & alle Welten & A & B & C & D\\\midrule
@@ -48,7 +49,7 @@ Fehler & alle Welten & A & B & C & D\\\midrule
 
 In einem ausgereiften Bestand mit Pools aus 10 Jahren kommen auf jeden neuen Großschaden pro Jahr rund 33 Schäden in den Pools. 10~\% Fehler entsprechen also etwa 17 neuen Großschäden im Jahr, 15~\% etwa 8, 20~\% etwa 4. Die Regel ist grob: In einzelnen Welten und Größen lag der wirkliche Fehler zwischen dem 0,6- und dem 2,9-Fachen des Regelwerts, und er fiel etwas schneller als $1/\sqrt N$ (Exponent $-0{,}59\pm0{,}04$). Nach der Regel hätten 200 Schäden, die Zahl von Murphy und McLennan, einen Fehler von rund 17~\%.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Eigene Daten, Mittel über vier künstliche Welten. Alle Angaben in \% außer den ersten beiden Spalten. In Klammern: Standardfehler der Simulation. „Typisch“: Median des absoluten Fehlers. „Leer“: Anteil der künftigen Schadenjahre, die auf einen leeren Pool treffen.}\label{tabgroesse}
 \begin{tabular}{rrrrrrrrr}\toprule
 neue & Schäden & \multicolumn{5}{c}{sicr} & eine & Zahlungs-\\\cmidrule(lr){3-7}
@@ -66,11 +67,28 @@ je Jahr & in Pools & Fehler & je Welt & typisch & größter & leer & Klasse & qu
 
 Unter 200 Schäden sind die Fehler nur Größenordnungen: Einzelne Bestände bestimmen sie. Am unsichersten ist Welt A; bei 100 Schäden ergaben dort 400 neue Bestände 44 statt 68~\%. Die Folgerungen stützen sich auf den Verlauf über alle Größen.
 
-\textbf{Hilft bei kleinen Beständen ein einfacheres Verfahren?} Verglichen haben wir sicr mit einer einzigen Klasse, eine Zahlungsquote je Jahr und sicr mit 3 Klassen und Tail ab Jahr 8. Bei keiner Größe war eines davon in allen vier Welten besser. Die Zahlungsquote war bei 67 bis 399 Schäden in Welt A besser, bei mehreren dieser Größen aber in anderen Welten schlechter. Im Mittel haben die einfachen Verfahren bis rund 400 Schäden den kleineren RMSE, bei 665 noch knapp. Das liegt an wenigen Beständen, in denen sicr extrem überschätzt: Ein einzelner teurer Verlauf in einem dünnen Pool wird vielen Schäden zugeordnet. Der typische Fehler ist fast gleich. Als Kontrolle bietet sich unter 400 Schäden eine Gegenrechnung mit einer Klasse an (als Regel nicht simuliert): Liegt sicr weit darüber, suchen Sie den Pool, der es verursacht. Leere Pools mit dem Nachbarjahr zu füllen half nicht.
+\textbf{Hilft bei kleinen Beständen ein einfacheres Verfahren?} Verglichen haben wir sicr mit einer einzigen Klasse, eine Zahlungsquote je Jahr und sicr mit 3 Klassen und Tail ab Jahr 8. Bei keiner Größe war eines davon in allen vier Welten besser. Die Zahlungsquote war bei 67 bis 399 Schäden in Welt A besser, bei mehreren dieser Größen aber in anderen Welten schlechter. Im Mittel haben die einfachen Verfahren bis 665 Schäden den kleineren RMSE. Das liegt an wenigen Beständen, in denen sicr extrem überschätzt: Ein einzelner teurer Verlauf in einem dünnen Pool wird vielen Schäden zugeordnet. Der typische Fehler ist fast gleich. Als Kontrolle bietet sich unter 400 Schäden eine Gegenrechnung mit einer Klasse an (als Regel nicht simuliert): Liegt sicr weit darüber, suchen Sie den Pool, der es verursacht. Leere Pools mit dem Nachbarjahr zu füllen half nicht.
+
+\textbf{Mehr Kalenderjahre helfen, solange sich nichts ändert.} Zwanzig statt zehn Jahre in den Pools senken den Fehler, weil mehr Schäden darin liegen. Ändert sich die Abwicklung, schaden die alten Jahre. Wir haben darum vor dem Lauf eine Regel festgelegt: Die zehn älteren Jahre gelten als fremde Pools; schlägt der Test aus Abschnitt~\ref{pruefung} an, zählen nur die jüngeren zehn, sonst alle zwanzig.
+
+\begin{table}[htbp]\centering\small
+\caption{Pools aus 10 oder 20 Kalenderjahren, 100 neue Bestände je Welt. Oben: Fehler in \%. Unten: Regel gegen 10 Jahre in Punkten, minus heißt besser; mit * gesichert. Trend: jährliche Änderung der Zahlungen zusätzlich zur Inflation.}\label{tabfenster}
+\begin{tabular}{lrrrrrrrr}\toprule
+Schäden in 10 Jahren & 33 & 67 & 100 & 166 & 266 & 399 & 664 & 1330\\\midrule
+ohne Änderung, 10 Jahre & 54,5 & 30,2 & 25,7 & 22,5 & 16,3 & 11,8 & 7,9 & 5,6\\
+ohne Änderung, 20 Jahre & 31,7 & 20,8 & 18,7 & 16,1 & 11,5 & 8,5 & 6,7 & 4,8\\\midrule
+Regel, ohne Änderung & $-22{,}4$* & $-8{,}9$* & $-6{,}3$* & $-6{,}0$* & $-4{,}5$* & $-3{,}1$* & $-1{,}2$* & $-0{,}7$\\
+Regel, Trend $+2$ \% & $-21{,}1$* & $-5{,}7$* & $-3{,}7$* & $-1{,}0$ & $-0{,}3$ & $+1{,}7$* & $+2{,}4$* & $+1{,}1$*\\
+Regel, Trend $+4$ \% & $-8{,}7$* & $+0{,}4$ & $+1{,}0$ & $+1{,}9$ & $+3{,}1$* & $+1{,}6$* & $+0{,}9$ & $0{,}0$\\
+Regel, Trend $-2$ \% & $-14{,}7$* & $-0{,}7$ & $+2{,}7$ & $+3{,}7$ & $+4{,}5$* & $+6{,}0$* & $+6{,}1$* & $+3{,}0$*\\
+Regel, Sprung um 30 \% & $-21{,}4$* & $-6{,}5$* & $-4{,}0$* & $-1{,}5$ & $-0{,}5$ & $+1{,}4$* & $+2{,}2$* & $+1{,}5$*\\\bottomrule
+\end{tabular}\end{table}
+
+Ohne Änderung hielt die Regel (Tabelle~\ref{tabfenster}). Gescheitert ist unsere Erwartung, dass sie bei 2~\% Trend nie schlechter ist: Ab 399 Schäden ist sie es, denn der Test bemerkt den Trend zu selten. Bis rund 100 Schäden war sie in keinem Fall gesichert schlechter; diese Grenze haben wir erst im Ergebnis gesehen. Darüber lohnen 20 Jahre nur, wenn Sie fachlich wissen, dass die Abwicklung gleich geblieben ist. In den Beispieldaten halfen sie nicht: Im Rückvergleich stieg der RMSE mit allen Schäden von 16,9 auf 23,0~\%, mit einem Sechzehntel, 20 eigenen Ziehungen je Stichtag, von 28,9 auf 31,2~\%.
 
 \textbf{Kurze Geschichte ist schlimmer als wenige Schäden.} Ein junges Unternehmen hat keine alten Schäden, und damit fehlt der Tail. Tabelle~\ref{tabjung} zeigt für zwei künstliche Welten, dass mehr Schäden daran wenig ändern.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Junge Unternehmen, eigene Pools, Welten A und B: mittlerer Fehler / RMSE in \%. Plus heißt überschätzt.}\label{tabjung}
 \begin{tabular}{rrrrrr}\toprule
 Jahre & \multicolumn{3}{c}{20 neue Schäden je Jahr} & \multicolumn{2}{c}{60 neue Schäden je Jahr}\\\cmidrule(lr){2-4}\cmidrule(lr){5-6}
@@ -89,7 +107,7 @@ Liegt der Tail später als die eigene Geschichte, sind seine Pools leer, und sic
 
 \texttt{bestand\_pruefen()} rechnet den Best Estimate nach (\ref{rek}) ohne Simulation und wiederholt das 200-mal mit zufällig neu gezogenen Schäden (Bootstrap). Die Streuung ist der angezeigte Fehler. Dazu kommen der Anteil der künftigen Schadenjahre, die auf einen leeren Pool treffen, und das älteste Entwicklungsjahr eines offenen Schadens in den Pools (\texttt{jahre}), an dem Sie eine zu kurze Geschichte erkennen.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Angezeigter und wirklicher Fehler in \%, jeweils quadratisches Mittel, 5760 künstliche Bestände mit 54 Jahren Geschichte.}\label{tabboot}
 \begin{tabular}{lrrrrrrr}\toprule
 Anzeige & unter 5 & 5--10 & 10--15 & 15--20 & 20--30 & 30--50 & über 50\\\midrule
@@ -127,10 +145,10 @@ sicr sucht den Vorgänger nach Entwicklungsjahr und Reserveklasse. Fremde Pools 
 
 Wir haben fremde Pools auf vier Arten abweichen lassen: gar nicht; die Unternehmen zahlen je Euro Reserve zufällig mit 20 oder 40~\% Streuung anders; und die Pools kommen aus einer anderen künstlichen Welt, in der auch der zeitliche Ablauf anders ist. \emph{Gemischt} heißt: Best Estimate mit eigenen und mit fremden Pools, gewichtet nach Satz~\ref{misch}, immer mit $\tau=20~\%$, auch wenn die Wahrheit anders ist.
 
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{abb/fremd.pdf}
+\begin{figure}[htbp]\centering\includegraphics[width=.85\textwidth]{abb/fremd.pdf}
 \caption{Eigene, fremde und gemischte Pools, Mittel über vier künstliche Welten.}\label{abbfremd}\end{figure}
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Fehler in \%, Mittel über vier künstliche Welten. „Zusammen“: eigene und fremde Zeilen in denselben Pools. „Lücken“: fremde Zeilen nur in Pools mit weniger als 10 eigenen. „Faktor“: fremdes Ergebnis mal Korrekturfaktor aus Abschnitt~\ref{pruefung}. „Test“: fremd, wenn der Test besteht, sonst eigen.}\label{tabfremd}
 \begin{tabular}{lrrrrrrr}\toprule
 Schäden in eigenen Pools & eigen & fremd & gemischt & zusammen & Lücken & Faktor & Test\\\midrule
@@ -157,7 +175,7 @@ Schäden in eigenen Pools & eigen & fremd & gemischt & zusammen & Lücken & Fakt
 \item \textbf{Passen die fremden Pools genau}, sind sie allein am besten (9,4~\% bei 33 Schäden gegen 18,0~\% gemischt). Nur weiß man das vorher nicht.
 \end{itemize}
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Größter Verlust gegen eigene Pools in einer der vier Welten, in Prozentpunkten RMSE. Minus: in jeder Welt besser. „Mit Test“: mischen nur bei $|z|\le2$, sonst eigene Pools.}\label{tabverlust}
 \begin{tabular}{lrrrrrrrrr}\toprule
 Schäden in eigenen Pools & 33 & 67 & 100 & 166 & 265 & 399 & 665 & 1329 & 2659\\\midrule
@@ -165,8 +183,6 @@ Streuung 20 \% & $-16{,}3$ & $-10{,}2$ & $-3{,}0$ & $-1{,}9$ & $-0{,}8$ & $-1{,}
 \quad mit Test & $-15{,}8$ & $-4{,}6$ & $-2{,}2$ & $-1{,}1$ & $-0{,}4$ & $-0{,}3$ & $0{,}1$ & $0{,}0$ & $0{,}0$\\
 Streuung 40 \% & $-6{,}4$ & $0{,}7$ & $4{,}0$ & $2{,}6$ & $2{,}6$ & $2{,}1$ & $4{,}5$ & $2{,}7$ & $0{,}7$\\
 \quad mit Test & $-8{,}8$ & $-0{,}5$ & $0{,}3$ & $0{,}0$ & $-0{,}1$ & $0{,}0$ & $0{,}0$ & $0{,}0$ & $0{,}0$\\
-eigene Zahlungen 30 \% niedriger & $-7{,}4$ & $-2{,}0$ & $3{,}2$ & $2{,}9$ & $2{,}5$ & $0{,}8$ & $2{,}3$ & $1{,}1$ & $0{,}4$\\
-\quad mit Test & $-6{,}2$ & $-1{,}5$ & $3{,}7$ & $1{,}9$ & $1{,}0$ & $0{,}5$ & $0{,}1$ & $0{,}3$ & $0{,}0$\\
 eigene Zahlungen 50 \% höher & $-7{,}4$ & $-0{,}3$ & $5{,}8$ & $4{,}9$ & $4{,}8$ & $4{,}3$ & $4{,}2$ & $1{,}7$ & $0{,}7$\\
 \quad mit Test & $-1{,}0$ & $2{,}1$ & $3{,}2$ & $2{,}6$ & $0{,}7$ & $0{,}2$ & $0{,}1$ & $0{,}0$ & $0{,}0$\\
 andere Abwicklung & $2{,}6$ & $11{,}1$ & $14{,}8$ & $15{,}4$ & $14{,}7$ & $12{,}5$ & $8{,}3$ & $4{,}5$ & $2{,}2$\\
@@ -181,7 +197,7 @@ Nach Satz~\ref{zerlegung} besteht der Abstand zwischen eigenem und fremdem Best 
 \[A=\frac{\sum D}{\sum\text{erwartete Zahlungen}}\]
 über alle eigenen Poolzeilen, mit Standardfehler aus der Streuung zwischen eigenen Schäden und einem Bootstrap über die fremden. $A=+20~\%$ heißt: Ihre Schäden waren 20~\% teurer, als die fremden Pools vorhersagen. Daraus folgen der Test $|A|>2\,\mathrm{se}$, die Obergrenze $|A|+1{,}645\,\mathrm{se}$ und der Korrekturfaktor $1+\frac{\tau^2}{\tau^2+\mathrm{se}^2}A$. Die Aufteilung nach Klasse und Entwicklungsjahr zeigt, wo es nicht passt.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Wie oft der Test anschlägt, in \%. Vier künstliche Welten.}\label{tabtest}
 \begin{tabular}{lrrrrrrrrr}\toprule
 Schäden in eigenen Pools & 33 & 67 & 100 & 166 & 265 & 399 & 665 & 1329 & 2659\\\midrule
@@ -203,7 +219,7 @@ Schlägt der Test an, verwerfen Sie die fremden Pools nicht automatisch, sondern
 
 Bei kurzer Geschichte ist der eigene Best Estimate systematisch falsch, und sein angezeigter Fehler verrät es nicht. Mischen gäbe ihm zu viel Gewicht. Das haben wir mit 100 weiteren Beständen je Welt geprüft.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Junge Unternehmen, Tail ab Jahr 13, Fehler in \%, vier künstliche Welten.}\label{tabjungfremd}
 \begin{tabular}{rrrrrrrrr}\toprule
 & \multicolumn{4}{c}{5 neue Schäden je Jahr} & \multicolumn{4}{c}{20 neue Schäden je Jahr}\\\cmidrule(lr){2-5}\cmidrule(lr){6-9}
@@ -213,22 +229,20 @@ Jahre & eigen & fremd & gemischt & Faktor & eigen & fremd & gemischt & Faktor\\\
 10 & 69 & 18 & 64 & 14 & 65 & 18 & 62 & 12\\
 14 & 173 & 18 & 28 & 14 & 102 & 18 & 20 & 10\\
 20 & 57 & 18 & 19 & 13 & 31 & 18 & 18 & 9\\
-30 & 29 & 19 & 16 & 12 & 19 & 19 & 15 & 8\\
-54 & 17 & 18 & 12 & 11 & 8 & 18 & 7 & 8\\\midrule
+30 & 29 & 19 & 16 & 12 & 19 & 19 & 15 & 8\\\midrule
 \multicolumn{9}{l}{\emph{Andere Abwicklung}}\\
 6 & 82 & 46 & 78 & 32 & 79 & 45 & 77 & 32\\
 10 & 69 & 41 & 64 & 30 & 65 & 40 & 62 & 42\\
 14 & 173 & 39 & 40 & 33 & 102 & 38 & 35 & 45\\
 20 & 57 & 38 & 34 & 32 & 31 & 37 & 32 & 41\\
-30 & 29 & 39 & 28 & 29 & 19 & 37 & 21 & 38\\
-54 & 17 & 39 & 20 & 29 & 8 & 38 & 10 & 36\\\bottomrule
+30 & 29 & 39 & 28 & 29 & 19 & 37 & 21 & 38\\\bottomrule
 \end{tabular}\end{table}
 
-Unter 20 Jahren waren fremde Pools bei 20~\% Streuung besser als eigene und als die Mischung; nur bei 14 Jahren und 20 neuen Schäden war der Abstand zur Mischung nicht gesichert. Dass „fremd“ hier bei 18~\% liegt und in Tabelle~\ref{tabfremd} bei 23~\%, ist Zufall der gezogenen Unternehmen: Es sind 100 je Zelle, und sie streuen etwas weniger als 20~\%.
+Unter 20 Jahren waren fremde Pools bei 20~\% Streuung besser als eigene und als die Mischung; nur bei 14 Jahren und 20 neuen Schäden war der Abstand zur Mischung nicht gesichert. Dass „fremd“ hier bei 18 und in Tabelle~\ref{tabfremd} bei 23~\% liegt, ist Zufall der Ziehung.
 
 \textbf{Der Korrekturfaktor ist keine allgemeine Empfehlung.} In Tabelle~\ref{tabjungfremd} sieht er bei 20~\% Streuung am besten aus. Dort weichen die Unternehmen aber genau so ab, wie der Faktor es annimmt: um denselben Prozentsatz in jedem Jahr. An neuen Beständen haben wir zwei andere Abweichungen derselben Stärke geprüft: Die Zahlungen sind bis Jahr 8 höher und danach niedriger (oder umgekehrt), oder das Unternehmen reserviert nur anders hoch.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Korrekturfaktor gegen fremde Pools allein, junge Unternehmen, 100 neue Bestände je Welt: Unterschied des Fehlers in Punkten. Plus: Faktor schlechter. In Klammern: Standardfehler.}\label{tabfaktor}
 \begin{tabular}{lrrrrrr}\toprule
 & \multicolumn{3}{c}{5 neue Schäden je Jahr} & \multicolumn{3}{c}{20 neue Schäden je Jahr}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
@@ -244,7 +258,7 @@ Der Faktor schadet bei anderem Ablauf so viel, wie er bei festem Faktor nützt. 
 
 Die Beispieldaten haben ohne die fünf Sonderschäden der Vignette 721 Schäden in den Pools. Die Prüfung zeigt 8,8~\% Fehler und keine leeren Pools, nach der Faustregel wären es 9,0~\%. Zieht man zufällig kleinere Bestände daraus, folgt der Fehler der Anzeige (Tabelle~\ref{tabbsp}). Es ist ein einziger Datensatz; die Teilbestände überlappen sich.
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Zufällige Teilbestände der Beispieldaten, 200 Ziehungen, in \%. „Abweichung“: gegen den Best Estimate derselben Schäden mit allen Pools. „Testalarm“: Test gegen die übrigen Schäden als fremde Pools.}\label{tabbsp}
 \begin{tabular}{lrrrrr}\toprule
 Anteil & Schäden in Pools & angezeigter Fehler & Abweichung & leer & Testalarm\\\midrule
@@ -255,7 +269,7 @@ Anteil & Schäden in Pools & angezeigter Fehler & Abweichung & leer & Testalarm\
 \end{tabular}\end{table}
 Die Abweichung ist gegen die vollen Pools gemessen, die den Teilbestand enthalten; bei der Hälfte ist sie darum kleiner als der Fehler gegen die Wahrheit.
 
-\textbf{Rückvergleich.} An 16 Stichtagen (2003 bis 2018) haben wir die Zahlungen der folgenden fünf Jahre vorhergesagt, mit Pools aus zufälligen Teilen der damals bekannten Schäden. Zwei Dinge wusste man am Stichtag nicht: Die fünf Sonderschäden sind im Nachhinein ausgewählt und weggelassen, und alle Beträge stehen auf dem Preisniveau 2023, die Teuerung gilt also als bekannt. Ersteres änderte in einer Gegenprobe den RMSE um höchstens 0,5 Punkte, letzteres ist nicht gemessen. Der RMSE von sicr stieg von 16,9~\% mit allen auf 27,8~\% mit einem Sechzehntel der Schäden (37 in den Pools). Mit einer Klasse waren es 13,0 und 33,8~\%, mit der Zahlungsquote 16,2 und 32,0~\%. Auch hier ist das einfache Verfahren bei kleinem Bestand keine Rettung. Mit allen Schäden lag sicr im Mittel 13~\% zu hoch, die einfachen Verfahren 9 bis 17~\%; ein großer Teil des Fehlers ist hier also systematisch.
+\textbf{Rückvergleich.} An 16 Stichtagen (2003 bis 2018) haben wir die Zahlungen der folgenden fünf Jahre vorhergesagt, mit Pools aus zufälligen Teilen der damals bekannten Schäden. Zwei Dinge wusste man am Stichtag nicht: Die fünf Sonderschäden sind im Nachhinein ausgewählt und weggelassen, und alle Beträge stehen auf dem Preisniveau 2023, die Teuerung gilt also als bekannt. Ersteres änderte in einer Gegenprobe den RMSE um höchstens 0,5 Punkte, letzteres ist nicht gemessen. Der RMSE von sicr stieg von 16,9~\% mit allen auf 27,8~\% mit einem Sechzehntel der Schäden (37 in den Pools). Mit einer Klasse waren es 13,0 und 33,8~\%, mit der Zahlungsquote 16,2 und 32,0~\%. Mit allen Schäden lag sicr im Mittel 13~\% zu hoch, die einfachen Verfahren 9 bis 17~\%; ein großer Teil des Fehlers ist hier also systematisch.
 
 \textbf{Fremde Pools, die nicht passen.} Hat das eigene Unternehmen nur Schäden mit hoher Anfangsreserve und das fremde nur solche mit niedriger, lag die Vorhersage mit fremden Pools im Mittel um 22~\% zu tief (RMSE 25,8~\%), mit eigenen je nach Größe bei 31 bis 36~\% RMSE, gemischt bei 14 bis 18~\%. Der Test schlug in 52~\% (41 Schäden) bis 88~\% (164 und 329 Schäden) der Fälle an. Gemischt ist hier auch deshalb gut, weil eigene Pools zu hoch und fremde zu tief lagen; das ist Zufall dieses Datensatzes.
 
@@ -271,13 +285,13 @@ Der vollständige, getestete Code steht im \texttt{README.md}; die Funktionen in
 \item \textbf{Rechnen.} \texttt{generate\_pools()} bekommt die fremden Daten, \texttt{sicr()} die eigenen Schäden und die eigene Historie. Das geht ohne Änderung am Paket; der Mittelwert stimmte im Test mit der exakten Rechnung überein.
 \item \textbf{Zusammenführen.} Ab 20 Jahren Geschichte \texttt{be\_mischen()}, wie in der Simulation mit dem Schätzfehler der fremden Pools als \texttt{se\_fremd}. Darunter: nur das fremde Ergebnis; \texttt{faktor} nur mit fachlichem Grund (Tabelle~\ref{tabfaktor}). Hat das fremde Unternehmen leere Pools, den fremden Best Estimate aus \texttt{fremd\_fits()} nehmen: Dort sind die Lücken gefüllt, sicr zahlt in ihnen nichts. Für die Verteilung können Sie die simulierten Summen mit dem Verhältnis von gemischtem zu simuliertem Best Estimate skalieren; das verschiebt nur das Niveau und ist nicht simuliert.
 \end{enumerate}
-Gibt es keine fremden Pools, bleibt ein Ergebnis mit ausgewiesenem Fehler. Ein anderes Verfahren auf denselben Daten macht ihn nicht verlässlich kleiner.
+Gibt es keine fremden Pools, bleibt ein Ergebnis mit ausgewiesenem Fehler. Kleiner wird er durch mehr Kalenderjahre in den Pools, wenn sich die Abwicklung nicht geändert hat (Tabelle~\ref{tabfenster}); ein einfacheres Verfahren half nicht verlässlich. 20 Jahre zusammen mit fremden Pools haben wir nicht simuliert.
 
 \section{Grenzen}
 
 \begin{itemize}\setlength{\itemsep}{.1em}
 \item Die Größen stammen aus vier künstlichen Welten und einem Beispieldatensatz. Echte Bestände können schwerere Ausreißer haben; dann braucht man mehr Schäden.
-\item Die Schäden sind in der Simulation unabhängig, und die Abwicklung ändert sich nicht mit der Zeit. Neue Regulierungspraxis oder Inflationssprünge machen jeden Fehler größer.
+\item Die Schäden sind in der Simulation unabhängig, und außer in Tabelle~\ref{tabfenster} ändert sich die Abwicklung nicht mit der Zeit. Neue Regulierungspraxis oder Inflationssprünge machen jeden Fehler größer.
 \item Fremde Pools waren groß, und ihre Abweichung war meist ein fester Faktor auf alle Zahlungen. Andere Ablauf- und Reserveabweichungen haben wir nur mit mittlerer Stärke geprüft. Ein ungünstigerer Fall ist denkbar.
 \item $\tau=20~\%$ ist gesetzt. Wer mehrere Unternehmen oder Teilbestände hat, sollte es aus deren Abweichungen schätzen.
 \item Nur bekannte Großschäden und Brutto-Zahlungen: keine Spätschäden, Renten oder Rückversicherung. Der Fehler gilt für die Summe; für einen einzelnen Schaden ist er viel größer.

@@ -33,6 +33,7 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
 | H7 | **im Mittel gescheitert, in einzelnen Welten gehalten** | im Mittel nur bei m = 40 gesichert schlechter als eigene Pools (1,1 Punkte). Je Welt in 12 von 36 Zellen schlechter, in D bis zu 15 Punkte (Runde 1, `sim_mischen_welt.csv`) |
 | H8 | **Teil 1 gehalten, Teil 2 gescheitert** | früherer Tail macht aus −60 bis −77 % bei 6 bis 10 Jahren eine große Überschätzung; er hilft nur bei 14 Jahren |
 | H9 | gehalten, eine Zelle offen | bei 20 neuen Schäden und 14 Jahren ist `fremd` gegen `kombi` „gleich“ (Runde 1). Nachträglich gesehen, nicht vorhergesagt: `fremd_faktor` ist bei `tau0.2` noch besser als `fremd` |
+| H10 | **(a) gehalten, (b) gescheitert** | (a) ohne Änderung von 100 bis 399 Schäden 3,1 bis 6,3 Punkte besser als 10 Jahre. (b) bei Trend +2 % ab 399 Schäden 1,1 bis 2,4 Punkte schlechter. Nachträglich gesehen: bis 100 Schäden in keinem der fünf Fälle gesichert schlechter (`sim_fenster.csv`) |
 
 ## Einstellungen
 
@@ -60,3 +61,4 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
   - „Mischen nur, wenn der Test schweigt“ gilt erst ab 30 Jahren Geschichte; bei 20 Jahren war die Regel mit 20 neuen Schäden im Jahr um 1,1 bis 4,3 Punkte schlechter als immer zu mischen. Bei 54 Jahren hielt sie an neuen Seeds.
   - Die Obergrenze des Tests heißt jetzt im Text Grenze für die bisherigen Zahlungen, nicht für den Best Estimate. Der Code ist gleich geblieben, ein neuer Test zeigt den Fall.
   - Neue Skripte `auswertung2.R` und `beispiel_fenster.R`. Alle Ergebnisse aus `auswertung.R` sind unverändert.
+  - `sim_fenster.R` mit 100 Seeds ist fertig, 00:49 UTC; Urteil siehe H10. Empfohlen werden 20 Jahre nur noch unter rund 100 Schäden oder bei bekannt gleicher Abwicklung. `beispiel_fenster.R` zieht andere Teilbestände als `befund2_rueck.R`; bei einem Sechzehntel sind es darum 28,9 und 31,2 statt 25,4 und 25,3 %. In beiden Ziehungen helfen 20 Jahre nicht.
