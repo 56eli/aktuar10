@@ -39,8 +39,11 @@
 - [x] [Draft-PR](https://github.com/56eli/aktuar10/pull/2), Review beantwortet, CI
 - [x] Runde 1: Zahlen und Code (`pruefung/befund1.md`)
 - [x] Runde 2: Methode (`pruefung/befund2.md`)
+- [x] Runde 3: Antworten auf Seite 1 (`pruefung/befund3.md`), Review, CI
 
-**Nächster Schritt:** Runde 3 mit `/aktuar-resume https://github.com/56eli/aktuar10/pull/2` in einer neuen Sitzung. Aus Runde 2 offen: Grenze zwischen 20 und 30 Jahren Geschichte, 20 Kalenderjahre zusammen mit fremden Pools, Wirkung des bekannten Preisniveaus im Rückvergleich.
+**Stand:** fertig. Der PR ist bereit, gemergt wird von Hand. Keine vierte Runde.
+
+**Offen:** Grenze von 40 Jahren Geschichte an neuen Beständen bestätigen, Welten an echten Daten messen, Wirkung des bekannten Preisniveaus im Rückvergleich, fachliche Prüfung durch einen Aktuar.
 
 **Antwort (noch nicht stabil, in Runde 3 geändert):** keine harte Schwelle; rund 150 Schäden in den Pools aus 10 Kalenderjahren für 20 % Fehler, rund 600 für 10 %, bei langer Geschichte. Unter 20 Jahren Geschichte nur das fremde Ergebnis, zwischen 20 und 40 Jahren eigenes und fremdes immer mischen, ab rund 40 Jahren und 150 eigenen Schäden nur, wenn der Test nicht anschlägt.
 

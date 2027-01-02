@@ -90,6 +90,7 @@ Hypothesen, Regel und Urteile: [analyse/plan.md](analyse/plan.md).
 | Entwurf | Paper, Funktionen, Simulation | vier Erwartungen ganz oder teilweise gescheitert (H3, H5, H7, H8) |
 | 1 | Mischen nur, wenn der Test schweigt; Verlust je Welt, Unsicherheit der Fehlerzahlen, Verteilung der Obergrenze; neue Tests | „Mischen ist die sichere Wahl“ (in Welt D bis zu 15 Punkte schlechter); Obergrenze unter 20 % „ab 265 Schäden“ (meist erst ab rund 650); `jahre` zählte geschlossene Schäden mit |
 | 2 | neue Bestände für die Mischregel; Pools aus 20 statt 10 Jahren; zwei weitere Arten der Abweichung; Rückvergleich mit beiden Fenstern | Korrekturfaktor für junge Unternehmen (bei anderem Ablauf 5 bis 12 Punkte schlechter); „zu klein für sicr heißt zu klein für eigene Daten“; Obergrenze als Grenze für den Best Estimate; Testregel schon ab 20 Jahren Geschichte (erst ab 30); H10 zur Hälfte |
+| 3 | Geschichte von 20 bis 54 Jahren in allen vier Welten; 20 Kalenderjahre mit fremden Pools; Einfluss einzelner Bestände; Rückvergleich je Stichtag | „bei 20 Jahren etwa 10 % Überschätzung“ (in Welt C 45 %); Rat zu 20 Kalenderjahren (in den Beispieldaten an 15 von 16 Stichtagen schlechter); Testbedingung ab 30 Jahren (erst ab rund 40); Obergrenze „meist ab 650 Schäden“ (nur gut die Hälfte) |
 
 ## Offene Punkte
 
