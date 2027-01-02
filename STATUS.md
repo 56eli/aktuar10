@@ -42,7 +42,7 @@
 
 **Nächster Schritt:** Runde 3 mit `/aktuar-resume https://github.com/56eli/aktuar10/pull/2` in einer neuen Sitzung. Aus Runde 2 offen: Grenze zwischen 20 und 30 Jahren Geschichte, 20 Kalenderjahre zusammen mit fremden Pools, Wirkung des bekannten Preisniveaus im Rückvergleich.
 
-**Vorläufige Antwort:** keine harte Schwelle; rund 150 Schäden in den Pools für 20 % Fehler, rund 600 für 10 %, bei Pools aus 10 Kalenderjahren und mindestens 20 Jahren Geschichte. Unter rund 100 Schäden 20 Kalenderjahre, wenn die Abwicklung gleich geblieben ist. Kleinere Bestände: eigenes und fremdes Ergebnis nach Genauigkeit mischen (ab rund 150 eigenen Schäden und 30 Jahren Geschichte nur, wenn der Test nicht anschlägt), unter 20 Jahren nur das fremde Ergebnis.
+**Antwort (noch nicht stabil, in Runde 3 geändert):** keine harte Schwelle; rund 150 Schäden in den Pools aus 10 Kalenderjahren für 20 % Fehler, rund 600 für 10 %, bei langer Geschichte. Unter 20 Jahren Geschichte nur das fremde Ergebnis, zwischen 20 und 40 Jahren eigenes und fremdes immer mischen, ab rund 40 Jahren und 150 eigenen Schäden nur, wenn der Test nicht anschlägt.
 
 ## Ausgeschieden
 
@@ -51,7 +51,7 @@
 - Früherer Tail für junge Unternehmen: bei 6 bis 10 Jahren große Überschätzung.
 - Eigene und fremde Zeilen zusammenlegen, nur Lücken füllen, den Test entscheiden lassen: meist schlechter als Mischen.
 - Korrekturfaktor als allgemeine Empfehlung: gut nur bei einer in allen Jahren gleichen Abweichung.
-- 20 statt 10 Kalenderjahre als allgemeine Regel, auch mit Test: bei Trend ab rund 270 bis 400 Schäden schlechter.
+- 20 statt 10 Kalenderjahre, auch für kleine Bestände: bei Trend ab rund 270 bis 400 Schäden schlechter, in den Beispieldaten an 15 von 16 Stichtagen schlechter, beim Mischen kaum Gewinn.
 
 ## Einrichten
 

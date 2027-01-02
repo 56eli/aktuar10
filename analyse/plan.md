@@ -62,3 +62,8 @@ Committet, **bevor** die Hauptsimulation läuft. Vorher gerechnet: ein Probelauf
   - Die Obergrenze des Tests heißt jetzt im Text Grenze für die bisherigen Zahlungen, nicht für den Best Estimate. Der Code ist gleich geblieben, ein neuer Test zeigt den Fall.
   - Neue Skripte `auswertung2.R` und `beispiel_fenster.R`. Alle Ergebnisse aus `auswertung.R` sind unverändert.
   - `sim_fenster.R` mit 100 Seeds ist fertig, 00:49 UTC; Urteil siehe H10. Empfohlen werden 20 Jahre nur noch unter rund 100 Schäden oder bei bekannt gleicher Abwicklung. `beispiel_fenster.R` zieht andere Teilbestände als `befund2_rueck.R`; bei einem Sechzehntel sind es darum 28,9 und 31,2 statt 25,4 und 25,3 %. In beiden Ziehungen helfen 20 Jahre nicht.
+- **Runde 3, 2.1.2027, 01:55 UTC** (Befund: `pruefung/befund3.md`, neue Seeds 7001 bis 7400). Alles hier kam nach Sicht der Ergebnisse dazu, eine Gegenprobe an weiteren Beständen fehlt.
+  - Kurze Geschichte: Bisher waren nur die Welten A und B ausgewertet. In Welt C überschätzt sicr bei 20 Jahren um 45 %, bei 30 um 28 %. Seite 1 warnt darum bis 40 Jahre.
+  - „Mischen nur, wenn der Test schweigt“ gilt erst ab rund 40 statt 30 Jahren. Bei 25 und 30 Jahren kostet die Bedingung etwa so viel, wie sie bringt.
+  - Kein Rat mehr zu 20 Kalenderjahren: in den Beispieldaten an 15 von 16 Stichtagen schlechter, bei kürzerer Geschichte und beim Mischen kaum Gewinn. H10 und die Ergebnisse aus `sim_fenster.R` bleiben.
+  - `R/` und `analyse/` sind unverändert, darum keine neuen Tests und keine neu gerechneten Ergebnisse.
