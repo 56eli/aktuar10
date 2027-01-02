@@ -41,7 +41,7 @@
 - [x] Runde 2: Methode (`pruefung/befund2.md`)
 - [x] Runde 3: Antworten auf Seite 1 (`pruefung/befund3.md`), Review, CI
 
-**Stand:** fertig. Der PR ist bereit, gemergt wird von Hand. Keine vierte Runde.
+**Stand:** fertig. PR #2 ist gemergt. Keine vierte Runde.
 
 **Offen:** Grenze von 40 Jahren Geschichte an neuen Beständen bestätigen, Welten an echten Daten messen, Wirkung des bekannten Preisniveaus im Rückvergleich, fachliche Prüfung durch einen Aktuar.
 
